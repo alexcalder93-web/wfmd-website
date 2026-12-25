@@ -35,6 +35,10 @@ async function applyDutyHistory(db, row, duty, nowSeconds, trackingReady) {
     row.last_on_duty_at = observedOnDutyAt;
   }
 
+  if (duty.stale || duty.dutyStatus === "Unavailable") {
+    return;
+  }
+
   if (row.character_name === "Vacant" || row.activity === "LOA" || row.activity === "Suspended") {
     return;
   }
