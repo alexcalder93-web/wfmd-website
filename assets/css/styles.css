@@ -17,7 +17,7 @@ footer{background:#182b23;color:#dcd2bf;border-top:5px solid var(--gold);padding
 .roster-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .small-button{padding:9px 13px;font-size:9px}
 .management-link{color:var(--gold-light)!important}
-.staff-table{min-width:1040px}
+.staff-table{min-width:1220px}
 .staff-table th,.staff-table td{vertical-align:middle}
 .staff-table td{font-size:12px}
 .status.leave{background:#f2e8d5;border-color:#c4a36b;color:#795c2c}
@@ -42,7 +42,7 @@ footer{background:#182b23;color:#dcd2bf;border-top:5px solid var(--gold);padding
 .form-message{min-height:20px;font-size:12px;margin:12px 0 0;color:var(--forest)}
 .form-message.error{color:#8b312b}
 .form-message.success{color:#356342}
-.editor-table{min-width:530px}
+.editor-table{min-width:680px}
 .editor-table td:first-child small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 .action-cell{white-space:nowrap}
 .text-action{background:none;border:0;padding:4px 6px;color:var(--forest2);font:700 10px 'Libre Franklin',sans-serif;text-decoration:underline;cursor:pointer}
@@ -89,3 +89,5 @@ footer{background:#182b23;color:#dcd2bf;border-top:5px solid var(--gold);padding
 .progression-time{font-size:11px;color:var(--muted);margin:2px 0 0!important}
 .manual-checklist li{list-style:"✓  "}
 @media(max-width:700px){.manual-section{padding:20px 17px}.manual-section h2{font-size:27px}.manual-rank-grid,.manual-stage-grid{grid-template-columns:1fr}.curriculum-list article{grid-template-columns:1fr;gap:5px}.progression-list article{padding:15px}}
+
+.last-duty-cell{white-space:nowrap;font-size:11px!important;color:var(--muted)}
