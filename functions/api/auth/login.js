@@ -1,15 +1,13 @@
 import { cookie, randomToken, redirect } from "../../_lib/security.js";
 
 export async function onRequestGet({ request, env }) {
-  if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !env.DISCORD_GUILD_ID) {
-    return new Response("Discord sign-in is not configured yet.", { status: 503 });
+  if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET || !env.DISCORD_GUILD_ID || !env.DISCORD_BOT_TOKEN) {
+    return new Response("Discord sign-in is not configured yet. Check the Production Discord variables and bot token.", { status: 503 });
   }
 
   const callbackUrl = env.DISCORD_REDIRECT_URI || new URL("/api/auth/callback", request.url).toString();
   const callbackOrigin = new URL(callbackUrl).origin;
   const requestOrigin = new URL(request.url).origin;
-
-  // Keep OAuth state cookies on the same hostname that Discord calls back to.
   if (requestOrigin !== callbackOrigin) {
     return redirect(new URL("/api/auth/login", callbackOrigin).toString());
   }
@@ -19,7 +17,7 @@ export async function onRequestGet({ request, env }) {
     client_id: env.DISCORD_CLIENT_ID,
     redirect_uri: callbackUrl,
     response_type: "code",
-    scope: "identify guilds.members.read",
+    scope: "identify",
     prompt: "consent",
     state
   });

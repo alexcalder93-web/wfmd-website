@@ -1,4 +1,5 @@
 import { readCookie, sha256Hex, configuredRoleIds } from "./security.js";
+import { cachedGuildMember } from "./discord.js";
 
 const DISCORD_API = "https://discord.com/api/v10";
 
@@ -27,7 +28,6 @@ async function refreshAccessToken(session, env) {
 
 export async function currentUser(request, env, diagnostic = false) {
   const fail = reason => diagnostic ? { authError: reason } : null;
-
   if (!env.DB) return fail("missing_database_binding");
 
   const sid = readCookie(request, "wfmd_session");
@@ -37,7 +37,6 @@ export async function currentUser(request, env, diagnostic = false) {
   const session = await env.DB.prepare(
     "SELECT * FROM discord_sessions WHERE session_hash = ? AND expires_at > ?"
   ).bind(sessionHash, Math.floor(Date.now() / 1000)).first();
-
   if (!session) return fail("session_not_found_in_database");
 
   let accessToken = session.access_token;
@@ -60,26 +59,30 @@ export async function currentUser(request, env, diagnostic = false) {
   if (!profileResponse.ok) return fail("discord_profile_rejected_token");
 
   const profile = await profileResponse.json();
-
   if (!env.DISCORD_GUILD_ID) return fail("missing_discord_guild_id");
+  if (!env.DISCORD_BOT_TOKEN) return fail("missing_discord_bot_token");
 
-  let memberResponse;
+  let member;
   try {
-    memberResponse = await fetch(
-      DISCORD_API + "/users/@me/guilds/" + encodeURIComponent(env.DISCORD_GUILD_ID) + "/member",
-      { headers: { authorization: "Bearer " + accessToken } }
-    );
+    member = await cachedGuildMember({
+      db: env.DB,
+      guildId: env.DISCORD_GUILD_ID,
+      userId: profile.id,
+      authorization: "Bot " + env.DISCORD_BOT_TOKEN
+    });
   } catch {
-    return fail("discord_api_unreachable");
-  }
-  if (!memberResponse.ok) {
-    if (memberResponse.status === 404) return fail("discord_guild_membership_not_found");
-    return fail("discord_member_lookup_failed_" + memberResponse.status);
+    return fail("discord_member_cache_not_ready");
   }
 
-  const member = await memberResponse.json();
-  const roleIds = Array.isArray(member.roles) ? member.roles : [];
+  if (!member.ok) {
+    if (member.status === 404) return fail("discord_guild_membership_not_found");
+    if (member.status === 429) return fail("discord_member_lookup_rate_limited");
+    if (member.status === 401) return fail("discord_bot_token_rejected");
+    if (member.status === 403) return fail("discord_bot_forbidden");
+    return fail("discord_member_lookup_failed_" + (member.status || "unknown"));
+  }
 
+  const roleIds = member.roles;
   const editorRoles = configuredRoleIds(env.ROSTER_EDITOR_ROLE_IDS);
   const adminRoles = configuredRoleIds(env.ROSTER_ADMIN_ROLE_IDS);
   const canEdit = editorRoles.some(roleId => roleIds.includes(roleId)) ||
@@ -90,7 +93,7 @@ export async function currentUser(request, env, diagnostic = false) {
     discordUserId: profile.id,
     username: profile.username || "",
     globalName: profile.global_name || "",
-    displayName: member.nick || profile.global_name || profile.username || "Discord Member",
+    displayName: member.displayName || profile.global_name || profile.username || "Discord Member",
     avatar: profile.avatar || "",
     roles: roleIds,
     canEdit,

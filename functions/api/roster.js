@@ -62,7 +62,7 @@ export async function onRequestGet({ request, env }) {
     const detailed = [];
     for (let index = 0; index < rows.length; index += 4) {
       const batch = rows.slice(index, index + 4);
-      const details = await Promise.all(batch.map(row => dutyDetails(row, env)));
+      const details = await Promise.all(batch.map(row => dutyDetails(row, env, env.DB)));
       batch.forEach((row, position) => detailed.push(toPublicRecord(row, details[position], Boolean(viewer && viewer.canEdit))));
     }
     return json(detailed);

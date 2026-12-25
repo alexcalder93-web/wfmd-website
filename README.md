@@ -12,6 +12,10 @@ Public website for the Wild Frontier Medical Department (1907 edition), styled a
 - `recruitment.html` — recruitment information
 - `roster-editor.html` — Discord-authenticated roster editor
 
+## Discord member role cache
+
+Run `migrations/0002_discord_member_cache.sql` once in the production `wfmd-roster` D1 database. Discord member nicknames and role IDs are cached for 60 seconds, and HTTP 429 cooldowns are stored and honoured using Discord's `Retry-After` response. The installed WFMD Website bot performs member role checks. Website OAuth requests only the `identify` scope; the bot token retrieves server membership and roles.
+
 ## Roster fields and rules
 
 The public roster shows departmental rank, character name, in-character Telegram number, Discord name, activity and duty status.
@@ -60,7 +64,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 | `ROSTER_ADMIN_ROLE_IDS` | Optional comma-separated role IDs allowed to remove entries; if blank, editors can also remove |
 | `APP_TIMEZONE` | Use `Europe/London` for LOA date expiry |
 
-7. In the Discord Developer Portal, configure the OAuth2 redirect URL to exactly match `DISCORD_REDIRECT_URI`. The application needs the `identify` and `guilds.members.read` OAuth2 scopes.
+7. In the Discord Developer Portal, configure the OAuth2 redirect URL to exactly match `DISCORD_REDIRECT_URI`. The application needs the `identify` OAuth2 scope. The installed bot performs server-member and role lookups.
 8. Add the application's bot user to the WFMD Discord server. The bot token is used server-side to look up the linked roster members' current role IDs; it is never sent to a visitor's browser.
 9. Redeploy the Cloudflare Pages project after setting the binding and environment variables. Use the Cloudflare Pages `pages.dev` address as the interactive website address.
 

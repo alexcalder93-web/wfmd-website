@@ -3,8 +3,7 @@ import { cookie, clearCookie, readCookie, randomToken, sha256Hex, redirect } fro
 const DISCORD_API = "https://discord.com/api/v10";
 
 function finish(request, path, cookies) {
-  const origin = new URL(request.url).origin;
-  return redirect(new URL(path, origin).toString(), cookies);
+  return redirect(new URL(path, new URL(request.url).origin).toString(), cookies);
 }
 
 export async function onRequestGet({ request, env }) {
@@ -44,9 +43,6 @@ export async function onRequestGet({ request, env }) {
   if (!grantedScopes.includes("identify")) {
     return finish(request, "/roster-editor.html?auth=missing-identify-scope", [clearState]);
   }
-  if (!grantedScopes.includes("guilds.members.read")) {
-    return finish(request, "/roster-editor.html?auth=missing-scope", [clearState]);
-  }
 
   const userResponse = await fetch(DISCORD_API + "/users/@me", {
     headers: { authorization: "Bearer " + token.access_token }
@@ -56,8 +52,6 @@ export async function onRequestGet({ request, env }) {
   }
   const user = await userResponse.json();
 
-  // Do not call the guild-member endpoint twice during a single login.
-  // currentUser() verifies the guild membership once the browser returns.
   const sessionId = randomToken();
   const sessionHash = await sha256Hex(sessionId);
   const now = Math.floor(Date.now() / 1000);
@@ -67,17 +61,12 @@ export async function onRequestGet({ request, env }) {
   await env.DB.prepare(
     "INSERT INTO discord_sessions (session_hash, discord_user_id, username, global_name, access_token, refresh_token, token_expires_at, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
   ).bind(
-    sessionHash,
-    user.id,
-    user.username || "",
-    user.global_name || "",
-    token.access_token,
-    token.refresh_token || "",
-    tokenExpiresAt,
-    now,
-    expiresAt
+    sessionHash, user.id, user.username || "", user.global_name || "",
+    token.access_token, token.refresh_token || "", tokenExpiresAt, now, expiresAt
   ).run();
 
-  const sessionCookie = cookie("wfmd_session", sessionId, 60 * 60 * 24 * 30);
-  return finish(request, "/roster-editor.html?auth=success", [clearState, sessionCookie]);
+  return finish(request, "/roster-editor.html?auth=success", [
+    clearState,
+    cookie("wfmd_session", sessionId, 60 * 60 * 24 * 30)
+  ]);
 }
