@@ -20,6 +20,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     return "";
   }
 
+  function formatDutySessions(value) {
+    if (value === null || value === undefined) return "Not tracked";
+    const count = Number(value) || 0;
+    return count + " / 3";
+  }
+
   function formatLastOnDuty(value) {
     if (!value) return "Not recorded";
     const date = new Date(value);
@@ -43,6 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         '<td><span class="status ' + badgeClass(person.activity) + '">' + escapeHtml(activity) + '</span></td>' +
         '<td><span class="status ' + badgeClass(duty) + '">' + escapeHtml(duty) + '</span></td>' +
         '<td class="last-duty-cell">' + escapeHtml(formatLastOnDuty(person.lastOnDutyAt)) + '</td>' +
+        '<td class="session-count-cell">' + escapeHtml(formatDutySessions(person.dutySessionsLast7Days)) + '</td>' +
         '</tr>';
     }).join("");
   }
@@ -70,7 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!response.ok) throw new Error("Static roster is not available.");
       roster = await response.json();
     } catch {
-      body.innerHTML = '<tr><td colspan="7">The roster could not be loaded.</td></tr>';
+      body.innerHTML = '<tr><td colspan="8">The roster could not be loaded.</td></tr>';
       return;
     }
   }
