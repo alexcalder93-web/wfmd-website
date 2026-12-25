@@ -72,7 +72,10 @@ export async function currentUser(request, env, diagnostic = false) {
   } catch {
     return fail("discord_api_unreachable");
   }
-  if (!memberResponse.ok) return fail(memberResponse.status === 404 ? "discord_guild_membership_not_found" : "discord_member_lookup_failed");
+  if (!memberResponse.ok) {
+    if (memberResponse.status === 404) return fail("discord_guild_membership_not_found");
+    return fail("discord_member_lookup_failed_" + memberResponse.status);
+  }
 
   const member = await memberResponse.json();
   const roleIds = Array.isArray(member.roles) ? member.roles : [];

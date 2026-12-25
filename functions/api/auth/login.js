@@ -9,9 +9,7 @@ export async function onRequestGet({ request, env }) {
   const callbackOrigin = new URL(callbackUrl).origin;
   const requestOrigin = new URL(request.url).origin;
 
-  // OAuth state is stored in a cookie. Make sure sign-in begins on the same
-  // hostname that Discord will call back to, otherwise the state/session
-  // cookies can be lost when the browser changes between pages.dev aliases.
+  // Keep OAuth state cookies on the same hostname that Discord calls back to.
   if (requestOrigin !== callbackOrigin) {
     return redirect(new URL("/api/auth/login", callbackOrigin).toString());
   }
@@ -22,6 +20,7 @@ export async function onRequestGet({ request, env }) {
     redirect_uri: callbackUrl,
     response_type: "code",
     scope: "identify guilds.members.read",
+    prompt: "consent",
     state
   });
   const authorizeUrl = "https://discord.com/oauth2/authorize?" + params.toString();

@@ -172,7 +172,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         "discord_token_refresh_failed": "The session was found in D1, but Discord rejected the saved refresh token. Check the Discord Client ID and Client Secret in Production secrets.",
         "discord_profile_rejected_token": "The session was found, but Discord rejected its saved access token. The session may need to be refreshed by signing in again.",
         "discord_guild_membership_not_found": "Discord could not find your account as a member of the configured WFMD server. Check DISCORD_GUILD_ID and guild membership.",
-        "discord_member_lookup_failed": "Discord could not return your WFMD server membership. Check that the OAuth scope guilds.members.read is enabled and authorised.",
+        "discord_member_lookup_failed_401": "Discord rejected the membership lookup as unauthorised. Sign out, revoke the old WFMD Website authorisation in Discord User Settings → Authorised Apps, then sign in again.",
+        "discord_member_lookup_failed_403": "Discord denied access to the membership lookup. The current login may not have granted guilds.members.read. Sign out, revoke the WFMD Website authorisation in Discord User Settings → Authorised Apps, then sign in again and approve the requested access.",
+        "discord_member_lookup_failed_429": "Discord rate-limited the membership lookup. Wait a minute and try again. The website now avoids making the same membership lookup twice during login.",
+        "discord_member_lookup_failed_500": "Discord returned a server error while checking your WFMD membership. Try again shortly.",
+        "discord_member_lookup_failed_502": "Discord returned a gateway error while checking your WFMD membership. Try again shortly.",
+        "discord_member_lookup_failed_503": "Discord is temporarily unavailable while checking your WFMD membership. Try again shortly.",
+        "discord_member_lookup_failed_": "Discord returned an unexpected error while checking your WFMD membership. Check the HTTP status shown in the diagnostic code.",
+        "discord_member_lookup_failed": "Discord could not return your WFMD server membership. Check the OAuth scope guilds.members.read and the Cloudflare Function logs.",
         "discord_api_unreachable": "Cloudflare could not reach the Discord API. Try again shortly.",
         "missing_database_binding": "The Production D1 binding named DB is not available to this Pages Function.",
         "missing_discord_guild_id": "DISCORD_GUILD_ID is missing from the Production environment.",
@@ -184,7 +191,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         "state-error": "Discord sign-in expired. Please try again.",
         "token-error": "Discord sign-in could not be completed. Please try again.",
         "cancelled": "Discord sign-in was cancelled.",
-        "user-error": "Discord account details could not be retrieved."
+        "user-error": "Discord account details could not be retrieved.",
+        "missing-scope": "Discord did not grant guilds.members.read. Sign out, revoke the WFMD Website authorisation in Discord User Settings → Authorised Apps, then sign in again and approve the requested access.",
+        "missing-identify-scope": "Discord did not grant the identify scope. Revoke the WFMD Website authorisation and sign in again."
       };
       const errorCode = account.authError || "";
       const oauthCode = new URLSearchParams(window.location.search).get("auth") || "";

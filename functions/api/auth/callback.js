@@ -2,10 +2,7 @@ import { cookie, clearCookie, readCookie, randomToken, sha256Hex, redirect } fro
 
 const DISCORD_API = "https://discord.com/api/v10";
 
-function finish(env, request, path, cookies) {
-  // Keep the session cookie and redirected page on the same host that received
-  // the OAuth callback. Using SITE_ORIGIN here can send the browser to a
-  // different pages.dev/custom-domain host where the cookie will not be sent.
+function finish(request, path, cookies) {
   const origin = new URL(request.url).origin;
   return redirect(new URL(path, origin).toString(), cookies);
 }
@@ -17,10 +14,10 @@ export async function onRequestGet({ request, env }) {
   const savedState = readCookie(request, "wfmd_oauth_state");
 
   if (!suppliedState || !savedState || suppliedState !== savedState) {
-    return finish(env, request, "/roster-editor.html?auth=state-error", [clearState]);
+    return finish(request, "/roster-editor.html?auth=state-error", [clearState]);
   }
   if (url.searchParams.get("error")) {
-    return finish(env, request, "/roster-editor.html?auth=cancelled", [clearState]);
+    return finish(request, "/roster-editor.html?auth=cancelled", [clearState]);
   }
 
   const code = url.searchParams.get("code") || "";
@@ -39,27 +36,28 @@ export async function onRequestGet({ request, env }) {
     body: form.toString()
   });
   if (!tokenResponse.ok) {
-    return finish(env, request, "/roster-editor.html?auth=token-error", [clearState]);
+    return finish(request, "/roster-editor.html?auth=token-error", [clearState]);
   }
 
   const token = await tokenResponse.json();
+  const grantedScopes = String(token.scope || "").split(/\s+/).filter(Boolean);
+  if (!grantedScopes.includes("identify")) {
+    return finish(request, "/roster-editor.html?auth=missing-identify-scope", [clearState]);
+  }
+  if (!grantedScopes.includes("guilds.members.read")) {
+    return finish(request, "/roster-editor.html?auth=missing-scope", [clearState]);
+  }
+
   const userResponse = await fetch(DISCORD_API + "/users/@me", {
     headers: { authorization: "Bearer " + token.access_token }
   });
   if (!userResponse.ok) {
-    return finish(env, request, "/roster-editor.html?auth=user-error", [clearState]);
+    return finish(request, "/roster-editor.html?auth=user-error", [clearState]);
   }
   const user = await userResponse.json();
 
-  const memberResponse = await fetch(
-    DISCORD_API + "/users/@me/guilds/" + encodeURIComponent(env.DISCORD_GUILD_ID || "") + "/member",
-    { headers: { authorization: "Bearer " + token.access_token } }
-  );
-  if (!memberResponse.ok) {
-    return finish(env, request, "/roster-editor.html?auth=not-in-server", [clearState]);
-  }
-
-  const member = await memberResponse.json();
+  // Do not call the guild-member endpoint twice during a single login.
+  // currentUser() verifies the guild membership once the browser returns.
   const sessionId = randomToken();
   const sessionHash = await sha256Hex(sessionId);
   const now = Math.floor(Date.now() / 1000);
@@ -81,5 +79,5 @@ export async function onRequestGet({ request, env }) {
   ).run();
 
   const sessionCookie = cookie("wfmd_session", sessionId, 60 * 60 * 24 * 30);
-  return finish(env, request, "/roster-editor.html?auth=success", [clearState, sessionCookie]);
+  return finish(request, "/roster-editor.html?auth=success", [clearState, sessionCookie]);
 }
