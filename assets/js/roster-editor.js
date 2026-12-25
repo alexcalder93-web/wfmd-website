@@ -166,33 +166,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     const account = await requestJson("/api/me");
     if (!account.loggedIn) {
       authPanel.hidden = false;
-      if (account.authError) {
-        const diagnosticMessages = {
-          "session_cookie_not_received": "The browser did not send the WFMD session cookie to Cloudflare. This usually means the login started and finished on different website addresses, or cookies are being blocked.",
-          "session_not_found_in_database": "The browser sent its session cookie, but the D1 database could not find the matching login session. Check that the Pages production DB binding points to the same wfmd-roster database used by the OAuth callback.",
-          "discord_token_refresh_failed": "The session was found in D1, but Discord rejected the saved refresh token. Check the Discord Client ID and Client Secret in Production secrets.",
-          "discord_profile_rejected_token": "The session was found, but Discord rejected its saved access token. The session may need to be refreshed by signing in again.",
-          "discord_guild_membership_not_found": "Discord could not find your account as a member of the configured WFMD server. Check DISCORD_GUILD_ID and guild membership.",
-          "discord_member_lookup_failed": "Discord could not return your WFMD server membership. Check that the OAuth scope guilds.members.read is enabled and authorised.",
-          "discord_api_unreachable": "Cloudflare could not reach the Discord API. Try again shortly.",
-          "missing_database_binding": "The Production D1 binding named DB is not available to this Pages Function.",
-          "missing_discord_guild_id": "DISCORD_GUILD_ID is missing from the Production environment.",
-          "session_check_failed": "The session check failed unexpectedly. Check the Cloudflare Pages Function logs.",
-          "session_not_restored": "The website could not restore the saved login session."
-        };
-        authMessage.textContent = diagnosticMessages[account.authError] || "Login session could not be restored (" + account.authError + ").";
-      }
-      if (new URLSearchParams(window.location.search).has("auth")) {
-        const code = new URLSearchParams(window.location.search).get("auth");
-        const messages = {
-          "not-in-server": "Your Discord account must be a member of the WFMD Discord server.",
-          "state-error": "Discord sign-in expired. Please try again.",
-          "token-error": "Discord sign-in could not be completed. Please try again.",
-          "cancelled": "Discord sign-in was cancelled.",
-          "user-error": "Discord account details could not be retrieved.",
-          "success": "Discord approved the login, but this browser could not restore the session. Check that you are using the same Cloudflare Pages address throughout sign-in, that cookies are allowed, and that the Production D1 binding named DB is active. Try signing in again after deployment."
-        };
-        authMessage.textContent = messages[code] || "";
+      const diagnosticMessages = {
+        "session_cookie_not_received": "The browser did not send the WFMD session cookie to Cloudflare. This usually means the login started and finished on different website addresses, or cookies are being blocked.",
+        "session_not_found_in_database": "The browser sent its session cookie, but the D1 database could not find the matching login session. Check that the Pages production DB binding points to the same wfmd-roster database used by the OAuth callback.",
+        "discord_token_refresh_failed": "The session was found in D1, but Discord rejected the saved refresh token. Check the Discord Client ID and Client Secret in Production secrets.",
+        "discord_profile_rejected_token": "The session was found, but Discord rejected its saved access token. The session may need to be refreshed by signing in again.",
+        "discord_guild_membership_not_found": "Discord could not find your account as a member of the configured WFMD server. Check DISCORD_GUILD_ID and guild membership.",
+        "discord_member_lookup_failed": "Discord could not return your WFMD server membership. Check that the OAuth scope guilds.members.read is enabled and authorised.",
+        "discord_api_unreachable": "Cloudflare could not reach the Discord API. Try again shortly.",
+        "missing_database_binding": "The Production D1 binding named DB is not available to this Pages Function.",
+        "missing_discord_guild_id": "DISCORD_GUILD_ID is missing from the Production environment.",
+        "session_check_failed": "The session check failed unexpectedly. Check the Cloudflare Pages Function logs.",
+        "session_not_restored": "The website could not restore the saved login session."
+      };
+      const oauthMessages = {
+        "not-in-server": "Your Discord account must be a member of the WFMD Discord server.",
+        "state-error": "Discord sign-in expired. Please try again.",
+        "token-error": "Discord sign-in could not be completed. Please try again.",
+        "cancelled": "Discord sign-in was cancelled.",
+        "user-error": "Discord account details could not be retrieved."
+      };
+      const errorCode = account.authError || "";
+      const oauthCode = new URLSearchParams(window.location.search).get("auth") || "";
+      if (errorCode) {
+        authMessage.textContent = diagnosticMessages[errorCode] ||
+          "Login session could not be restored (" + errorCode + ").";
+      } else if (oauthCode && oauthCode !== "success") {
+        authMessage.textContent = oauthMessages[oauthCode] || "";
+      } else if (oauthCode === "success") {
+        authMessage.textContent = "Discord approved the login, but the website could not restore your session. Check that you are using the stable Cloudflare Pages address and that the Production D1 binding named DB is active.";
       }
       return;
     }
