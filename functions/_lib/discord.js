@@ -120,7 +120,8 @@ export async function dutyDetails(record, env, db) {
     if (member.stale) {
       return {
         discordName: member.stale.displayName || fallbackName,
-        dutyStatus: member.stale.roles.includes(env.ON_DUTY_ROLE_ID) ? "On Duty" : "Off Duty"
+        dutyStatus: member.stale.roles.includes(env.ON_DUTY_ROLE_ID) ? "On Duty" : "Off Duty",
+        stale: true
       };
     }
     return { discordName: fallbackName, dutyStatus: "Unavailable" };
