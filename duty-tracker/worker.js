@@ -77,6 +77,118 @@ async function fetchMember(env, userId, now) {
   };
 }
 
+
+async function deleteDutyAnnouncement(env, channelId, messageId) {
+  try {
+    const response = await fetch(
+      DISCORD_API + "/channels/" + encodeURIComponent(channelId) +
+      "/messages/" + encodeURIComponent(messageId),
+      {
+        method: "DELETE",
+        headers: { authorization: "Bot " + env.DISCORD_BOT_TOKEN }
+      }
+    );
+    if (response.status === 404) return { ok: true, alreadyGone: true };
+    if (!response.ok) return { ok: false, reason: "discord_delete_" + response.status };
+    return { ok: true, alreadyGone: false };
+  } catch {
+    return { ok: false, reason: "network_error" };
+  }
+}
+
+async function syncDutyAnnouncement(env, rosterEntry, member, now) {
+  const existing = await env.DB.prepare(
+    "SELECT discord_user_id, channel_id, message_id FROM duty_notification_messages WHERE roster_id = ?"
+  ).bind(rosterEntry.id).first();
+
+  const destinationChannelId = String(env.DUTY_NOTIFICATION_CHANNEL_ID || "").trim();
+
+  if (!member.onDuty) {
+    if (!existing) return { action: "none" };
+
+    const removed = await deleteDutyAnnouncement(env, existing.channel_id, existing.message_id);
+    if (!removed.ok) return { action: "failed", reason: removed.reason };
+
+    await env.DB.prepare(
+      "DELETE FROM duty_notification_messages WHERE roster_id = ?"
+    ).bind(rosterEntry.id).run();
+
+    return { action: "deleted" };
+  }
+
+  // Notifications are optional until a destination channel has been configured.
+  if (!destinationChannelId) return { action: "disabled" };
+
+  if (
+    existing &&
+    existing.discord_user_id === rosterEntry.discord_user_id &&
+    existing.channel_id === destinationChannelId
+  ) {
+    return { action: "none" };
+  }
+
+  // Remove an old announcement first if the Discord account or destination channel changed.
+  if (existing) {
+    const removed = await deleteDutyAnnouncement(env, existing.channel_id, existing.message_id);
+    if (!removed.ok) return { action: "failed", reason: removed.reason };
+
+    await env.DB.prepare(
+      "DELETE FROM duty_notification_messages WHERE roster_id = ?"
+    ).bind(rosterEntry.id).run();
+  }
+
+  const characterName = String(rosterEntry.character_name || "WFMD Doctor").replace(/@/g, "@\\u200b");
+  const rank = String(rosterEntry.rank || "Medical Staff").replace(/@/g, "@\\u200b");
+  const content =
+    "🟢 **" + characterName + " — ON DUTY**\n" +
+    rank + "\n" +
+    "Clocked on <t:" + now + ":t>";
+
+  let response;
+  let payload;
+  try {
+    response = await fetch(
+      DISCORD_API + "/channels/" + encodeURIComponent(destinationChannelId) + "/messages",
+      {
+        method: "POST",
+        headers: {
+          authorization: "Bot " + env.DISCORD_BOT_TOKEN,
+          "content-type": "application/json"
+        },
+        body: JSON.stringify({
+          content,
+          allowed_mentions: { parse: [] }
+        })
+      }
+    );
+    payload = await response.json().catch(() => ({}));
+  } catch {
+    return { action: "failed", reason: "network_error" };
+  }
+
+  if (!response.ok || !payload.id) {
+    return { action: "failed", reason: "discord_send_" + response.status };
+  }
+
+  try {
+    await env.DB.prepare(
+      "INSERT INTO duty_notification_messages (roster_id, discord_user_id, channel_id, message_id, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(roster_id) DO UPDATE SET discord_user_id = excluded.discord_user_id, channel_id = excluded.channel_id, message_id = excluded.message_id, created_at = excluded.created_at"
+    ).bind(
+      rosterEntry.id,
+      rosterEntry.discord_user_id,
+      destinationChannelId,
+      payload.id,
+      now
+    ).run();
+  } catch {
+    // Avoid leaving an untracked announcement behind if D1 cannot save its message ID.
+    await deleteDutyAnnouncement(env, destinationChannelId, payload.id);
+    return { action: "failed", reason: "database_write_failed" };
+  }
+
+  return { action: "sent" };
+}
+
 async function closeSession(env, sessionId, endedAt) {
   if (!sessionId) return;
   await env.DB.prepare(
@@ -219,7 +331,7 @@ async function runDutyTracker(env) {
 
   const now = Math.floor(Date.now() / 1000);
   const rosterResult = await env.DB.prepare(
-    "SELECT id, character_name, discord_user_id FROM roster WHERE character_name <> 'Vacant' AND discord_user_id <> ''"
+    "SELECT id, rank, character_name, discord_name, discord_user_id FROM roster WHERE character_name <> 'Vacant' AND discord_user_id <> ''"
   ).all();
   const roster = rosterResult.results || [];
 
@@ -231,6 +343,9 @@ async function runDutyTracker(env) {
     sessionsEnded: 0,
     skipped: 0,
     activityChanges: 0,
+    announcementsSent: 0,
+    announcementsDeleted: 0,
+    notificationErrors: [],
     errors: []
   };
 
@@ -243,7 +358,8 @@ async function runDutyTracker(env) {
       if (!member.ok) return { entry, member, changed: null };
       const changed = await recordMemberState(env, entry, member, now);
       const activityChanged = await applyActivityStatus(env, entry, now);
-      return { entry, member, changed, activityChanged };
+      const notification = await syncDutyAnnouncement(env, entry, member, now);
+      return { entry, member, changed, activityChanged, notification };
     }));
 
     for (const result of results) {
@@ -259,6 +375,11 @@ async function runDutyTracker(env) {
       totals.sessionsStarted += result.changed.sessionsStarted;
       totals.sessionsEnded += result.changed.sessionsEnded;
       if (result.activityChanged) totals.activityChanges += 1;
+      if (result.notification && result.notification.action === "sent") totals.announcementsSent += 1;
+      if (result.notification && result.notification.action === "deleted") totals.announcementsDeleted += 1;
+      if (result.notification && result.notification.action === "failed") {
+        totals.notificationErrors.push({ character: result.entry.character_name, reason: result.notification.reason });
+      }
     }
   }
 
@@ -289,7 +410,8 @@ export default {
           lastCheckedAt: result.last_checked_at
             ? new Date(Number(result.last_checked_at) * 1000).toISOString()
             : null,
-          expectedSchedule: "Every minute"
+          expectedSchedule: "Every minute",
+          notificationsEnabled: Boolean(env.DUTY_NOTIFICATION_CHANNEL_ID)
         });
       } catch (error) {
         return json({ ok: false, error: error.message || "D1 is not ready." }, 503);
