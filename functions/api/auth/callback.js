@@ -3,7 +3,10 @@ import { cookie, clearCookie, readCookie, randomToken, sha256Hex, redirect } fro
 const DISCORD_API = "https://discord.com/api/v10";
 
 function finish(env, request, path, cookies) {
-  const origin = env.SITE_ORIGIN || new URL(request.url).origin;
+  // Keep the session cookie and redirected page on the same host that received
+  // the OAuth callback. Using SITE_ORIGIN here can send the browser to a
+  // different pages.dev/custom-domain host where the cookie will not be sent.
+  const origin = new URL(request.url).origin;
   return redirect(new URL(path, origin).toString(), cookies);
 }
 

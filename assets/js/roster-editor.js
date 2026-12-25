@@ -173,7 +173,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           "state-error": "Discord sign-in expired. Please try again.",
           "token-error": "Discord sign-in could not be completed. Please try again.",
           "cancelled": "Discord sign-in was cancelled.",
-          "user-error": "Discord account details could not be retrieved."
+          "user-error": "Discord account details could not be retrieved.",
+          "success": "Discord approved the login, but this browser could not restore the session. Check that you are using the same Cloudflare Pages address throughout sign-in, that cookies are allowed, and that the Production D1 binding named DB is active. Try signing in again after deployment."
         };
         authMessage.textContent = messages[code] || "";
       }
