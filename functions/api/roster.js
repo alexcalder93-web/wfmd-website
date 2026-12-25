@@ -23,57 +23,92 @@ async function hasLastOnDutyColumn(db) {
   }
 }
 
-async function applyDutyHistory(db, row, duty, nowSeconds, trackingReady) {
-  let lastOnDutyAt = Number(row.last_on_duty_at) || 0;
+async function recordLastOnDutyCheck(db, row, duty, trackingReady) {
+  if (!trackingReady || duty.stale || !duty.confirmedOnDuty) return;
   const observedOnDutyAt = Number(duty.lastOnDutyAt) || 0;
-
-  if (trackingReady && observedOnDutyAt > lastOnDutyAt) {
+  const current = Number(row.last_on_duty_at) || 0;
+  if (observedOnDutyAt > current) {
     await db.prepare(
       "UPDATE roster SET last_on_duty_at = ? WHERE id = ? AND (last_on_duty_at IS NULL OR last_on_duty_at < ?)"
     ).bind(observedOnDutyAt, row.id, observedOnDutyAt).run();
-    lastOnDutyAt = observedOnDutyAt;
     row.last_on_duty_at = observedOnDutyAt;
-  }
-
-  if (duty.stale || duty.dutyStatus === "Unavailable") {
-    return;
-  }
-
-  if (row.character_name === "Vacant" || row.activity === "LOA" || row.activity === "Suspended") {
-    return;
-  }
-
-  let nextActivity = row.activity;
-  if (duty.confirmedOnDuty) {
-    nextActivity = "Active";
-  } else if (lastOnDutyAt > 0) {
-    const elapsedSeconds = Math.max(0, nowSeconds - lastOnDutyAt);
-    if (elapsedSeconds >= SEVEN_DAYS_SECONDS) {
-      nextActivity = "Inactive";
-    } else if (elapsedSeconds > FOUR_DAYS_SECONDS) {
-      nextActivity = "Semi Active";
-    } else {
-      nextActivity = "Active";
-    }
-  }
-
-  if (nextActivity !== row.activity) {
-    const previousActivity = row.activity;
-    await db.prepare(
-      "UPDATE roster SET activity = ?, updated_at = ? WHERE id = ?"
-    ).bind(nextActivity, new Date().toISOString(), row.id).run();
-
-    await writeAudit(db, null, "Automatic activity status update", row.id, row.character_name, {
-      previousActivity,
-      newActivity: nextActivity,
-      lastOnDutyAt: lastOnDutyAt ? new Date(lastOnDutyAt * 1000).toISOString() : null,
-      daysSinceLastOnDuty: lastOnDutyAt ? Number(((nowSeconds - lastOnDutyAt) / 86400).toFixed(2)) : null
-    });
-
-    row.activity = nextActivity;
   }
 }
 
+async function loadDutyStats(db, nowSeconds) {
+  try {
+    const cutoff = nowSeconds - SEVEN_DAYS_SECONDS;
+    const [sessionResult, stateResult] = await Promise.all([
+      db.prepare(
+        "SELECT roster_id, discord_user_id, COUNT(*) AS sessions_last_7_days FROM duty_sessions WHERE started_at >= ? OR ended_at >= ? OR ended_at IS NULL GROUP BY roster_id, discord_user_id"
+      ).bind(cutoff, cutoff).all(),
+      db.prepare(
+        "SELECT roster_id, discord_user_id, tracking_started_at, is_on_duty FROM duty_tracker_state"
+      ).all()
+    ]);
+
+    const counts = new Map();
+    for (const row of sessionResult.results || []) {
+      counts.set(row.roster_id + ":" + row.discord_user_id, Number(row.sessions_last_7_days) || 0);
+    }
+
+    const states = new Map();
+    for (const row of stateResult.results || []) {
+      states.set(row.roster_id + ":" + row.discord_user_id, {
+        trackingStartedAt: Number(row.tracking_started_at) || 0,
+        isOnDuty: Boolean(row.is_on_duty)
+      });
+    }
+
+    return { counts, states };
+  } catch {
+    // The existing roster continues to load while the new duty-tracking migration is being installed.
+    return null;
+  }
+}
+
+async function applyAutomaticActivity(db, row, stats, nowSeconds) {
+  if (row.character_name === "Vacant" || row.activity === "LOA" || row.activity === "Suspended") return;
+  if (!stats || !row.discord_user_id) return;
+
+  const key = row.id + ":" + row.discord_user_id;
+  const state = stats.states.get(key);
+  if (!state || !state.trackingStartedAt) return;
+
+  const sessions = stats.counts.get(key) || 0;
+  const lastOnDutyAt = Number(row.last_on_duty_at) || 0;
+  const lastDutyWasWithinFourDays =
+    lastOnDutyAt > 0 && nowSeconds - lastOnDutyAt <= FOUR_DAYS_SECONDS;
+
+  let nextActivity = row.activity;
+  if (sessions >= 3 && lastDutyWasWithinFourDays) {
+    nextActivity = "Active";
+  } else if (sessions >= 1) {
+    nextActivity = "Semi Active";
+  } else if (nowSeconds - state.trackingStartedAt >= SEVEN_DAYS_SECONDS) {
+    nextActivity = "Inactive";
+  } else {
+    // Give newly linked accounts a full seven-day observation period before assigning Inactive.
+    return;
+  }
+
+  if (nextActivity === row.activity) return;
+
+  const previousActivity = row.activity;
+  await db.prepare(
+    "UPDATE roster SET activity = ?, updated_at = ? WHERE id = ?"
+  ).bind(nextActivity, new Date().toISOString(), row.id).run();
+
+  await writeAudit(db, null, "Automatic activity status update", row.id, row.character_name, {
+    previousActivity,
+    newActivity: nextActivity,
+    dutySessionsLast7Days: sessions,
+    lastOnDutyAt: lastOnDutyAt ? new Date(lastOnDutyAt * 1000).toISOString() : null,
+    trackingStartedAt: new Date(state.trackingStartedAt * 1000).toISOString()
+  });
+
+  row.activity = nextActivity;
+}
 async function expireLeave(db, env) {
   const today = localDate(env);
   const expired = await db.prepare(
@@ -92,7 +127,7 @@ async function expireLeave(db, env) {
   }
 }
 
-function toPublicRecord(row, duty, includeDiscordUserId = false) {
+function toPublicRecord(row, duty, includeDiscordUserId = false, stats = null) {
   const activityLabel = row.activity === "LOA" && row.loa_end_date
     ? "LOA (until " + row.loa_end_date + ")"
     : row.activity;
@@ -108,6 +143,12 @@ function toPublicRecord(row, duty, includeDiscordUserId = false) {
     dutyStatus: duty.dutyStatus,
     lastOnDutyAt: row.last_on_duty_at
       ? new Date(Number(row.last_on_duty_at) * 1000).toISOString()
+      : "",
+    dutySessionsLast7Days: stats && row.discord_user_id
+      ? stats.counts.get(row.id + ":" + row.discord_user_id) || 0
+      : null,
+    dutyTrackingSince: stats && row.discord_user_id && stats.states.has(row.id + ":" + row.discord_user_id)
+      ? new Date(stats.states.get(row.id + ":" + row.discord_user_id).trackingStartedAt * 1000).toISOString()
       : "",
     sortOrder: row.sort_order
   };
@@ -127,6 +168,7 @@ export async function onRequestGet({ request, env }) {
     const detailed = [];
     const trackingReady = await hasLastOnDutyColumn(env.DB);
     const nowSeconds = Math.floor(Date.now() / 1000);
+    const dutyStats = await loadDutyStats(env.DB, nowSeconds);
 
     for (let index = 0; index < rows.length; index += 4) {
       const batch = rows.slice(index, index + 4);
@@ -134,8 +176,9 @@ export async function onRequestGet({ request, env }) {
       for (let position = 0; position < batch.length; position += 1) {
         const row = batch[position];
         const duty = details[position];
-        await applyDutyHistory(env.DB, row, duty, nowSeconds, trackingReady);
-        detailed.push(toPublicRecord(row, duty, Boolean(viewer && viewer.canEdit)));
+        await recordLastOnDutyCheck(env.DB, row, duty, trackingReady);
+        await applyAutomaticActivity(env.DB, row, dutyStats, nowSeconds);
+        detailed.push(toPublicRecord(row, duty, Boolean(viewer && viewer.canEdit), dutyStats));
       }
     }
     return json(detailed);
