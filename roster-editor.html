@@ -62,7 +62,7 @@
     </div>
 
     <div class="notice">
-      <strong>Duty status is not manually editable.</strong> It is read from the linked Discord member's current <strong>ON DUTY</strong> role. Enter the member's Discord User ID to connect their roster entry to their Discord account.
+      <strong>Duty status is not manually editable.</strong> It is read from the linked Discord member's current <strong>ON DUTY</strong> role. The last confirmed time is recorded automatically. Activity becomes <strong>Semi Active</strong> after more than four days without a confirmed duty check and <strong>Inactive</strong> after seven days. Going On Duty returns activity to Active. LOA and Suspended are protected from automatic changes.
     </div>
 
     <div class="editor-layout">
@@ -111,11 +111,12 @@
                 <option>LOA</option>
                 <option>Suspended</option>
               </select>
+              <small>For Active, Semi Active and Inactive, this is recalculated from the last confirmed ON DUTY role. Use LOA or Suspended for protected special statuses.</small>
             </label>
             <label id="loa-date-group" class="form-group" hidden>
               <span>LOA End Date *</span>
               <input id="loa-end-date" type="date">
-              <small>Enter the final day of leave. The activity returns to Active after this date has passed.</small>
+              <small>Enter the final day of leave. After this date passes, the record returns to automatic activity assessment on the next roster refresh.</small>
             </label>
           </div>
           <div class="form-actions">
@@ -133,7 +134,7 @@
         </div>
         <div class="roster-wrap">
           <table class="editor-table">
-            <thead><tr><th>Doctor / Rank</th><th>Activity</th><th>Duty</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Doctor / Rank</th><th>Activity</th><th>Duty</th><th>Last On Duty</th><th>Actions</th></tr></thead>
             <tbody id="editor-roster-body"><tr><td colspan="4">Loading roster…</td></tr></tbody>
           </table>
         </div>
