@@ -115,6 +115,10 @@ export async function onRequestPost({ request, env }) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(loaEndDate)) {
       return json({ error: "An LOA end date is required." }, 400);
     }
+    const parsedLeaveDate = new Date(loaEndDate + "T00:00:00Z");
+    if (Number.isNaN(parsedLeaveDate.getTime()) || parsedLeaveDate.toISOString().slice(0, 10) !== loaEndDate) {
+      return json({ error: "Enter a valid LOA end date." }, 400);
+    }
     if (loaEndDate < today) return json({ error: "LOA end date cannot be in the past." }, 400);
   }
 
