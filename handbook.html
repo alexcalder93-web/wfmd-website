@@ -3,15 +3,37 @@
 <section class="page-hero"><div class="page-hero-inner"><div class="eyebrow">Wild Frontier · 1907</div><h1>Department Handbook</h1><p>Operating standards and patient-care procedures for the 1907 department.</p></div></section><main class="container manual-container">
   <div class="section-heading"><div><div class="eyebrow">Official orders · 1907 edition</div><h2>Department Standard Operating Procedures</h2></div><span class="pill">Full department reference</span></div>
   <p class="section-intro">These Standard Operating Procedures establish how WFMD personnel are expected to conduct medical roleplay, respond to calls, use the department's medical system, treat patients within the server's mechanics and maintain departmental records. Every member is responsible for knowing the procedures relevant to their rank and duties.</p>
-  <div class="notice warning"><strong>Roleplay and game-system document only.</strong> All diagnoses, treatments, medicines and procedures described here are fictional roleplay guidance. They are not real-world medical instructions. The active Wild Frontier server rules, Outsider MedicMan configuration and instructions from authorised department leadership take precedence wherever a control, item or mechanic differs.</div>
+  <div class="notice warning"><strong>Roleplay and game-system document only.</strong> All diagnoses, treatments, medicines and procedures described here are fictional roleplay guidance. They are not real-world medical instructions. The active Wild Frontier server rules, Murphy’s Doctor configuration and instructions from authorised department leadership take precedence wherever a control, item or mechanic differs.</div>
 
   <nav class="manual-contents" aria-label="Handbook contents">
     <strong>Contents</strong>
     <div class="manual-links">
-      <a href="#authority">1. Authority &amp; scope</a><a href="#conduct">2. Roleplay standards</a><a href="#duty">3. Duty &amp; dispatch</a><a href="#scene">4. Scene management</a><a href="#equipment">5. Equipment</a><a href="#assessment">6. Patient assessment</a><a href="#workflow">7. Treatment workflow</a><a href="#bleeding">8. Bleeding &amp; wounds</a><a href="#gunshot">9. Gunshot wounds</a><a href="#puncture">10. Stab &amp; puncture wounds</a><a href="#fractures">11. Fractures &amp; dislocations</a><a href="#head">12. Head injuries</a><a href="#internal">13. Internal injuries</a><a href="#burns">14. Burns &amp; fire injuries</a><a href="#illness">15. Illness &amp; disease</a><a href="#infection">16. Infection &amp; gangrene</a><a href="#poisoning">17. Poisoning &amp; overdose</a><a href="#animals">18. Animal attacks</a><a href="#environment">19. Environmental injuries</a><a href="#surgery">20. Surgical procedures</a><a href="#amputation">21. Amputation</a><a href="#pain">22. Pain management</a><a href="#aftercare">23. Recovery &amp; aftercare</a><a href="#death">24. Death handling</a><a href="#records">25. Records &amp; prescriptions</a><a href="#mass-casualty">26. Major incidents</a><a href="#conduct-review">27. Confidentiality &amp; review</a>
+      <a href="#authority">1. Authority &amp; scope</a><a href="#conduct">2. Roleplay standards</a><a href="#duty">3. Duty &amp; dispatch</a><a href="#script-controls">Murphy’s Doctor controls</a><a href="#scene">4. Scene management</a><a href="#equipment">5. Equipment</a><a href="#assessment">6. Patient assessment</a><a href="#workflow">7. Treatment workflow</a><a href="#bleeding">8. Bleeding &amp; wounds</a><a href="#gunshot">9. Gunshot wounds</a><a href="#puncture">10. Stab &amp; puncture wounds</a><a href="#fractures">11. Fractures &amp; dislocations</a><a href="#head">12. Head injuries</a><a href="#internal">13. Internal injuries</a><a href="#burns">14. Burns &amp; fire injuries</a><a href="#illness">15. Illness &amp; disease</a><a href="#infection">16. Infection &amp; gangrene</a><a href="#poisoning">17. Poisoning &amp; overdose</a><a href="#animals">18. Animal attacks</a><a href="#environment">19. Environmental injuries</a><a href="#surgery">20. Surgical procedures</a><a href="#amputation">21. Amputation</a><a href="#pain">22. Pain management</a><a href="#aftercare">23. Recovery &amp; aftercare</a><a href="#death">24. Death handling</a><a href="#records">25. Records &amp; prescriptions</a><a href="#mass-casualty">26. Major incidents</a><a href="#conduct-review">27. Confidentiality &amp; review</a>
     </div>
   </nav>
 
+  <section class="manual-section" id="script-controls"><div class="manual-kicker">Quick reference · Murphy’s Doctor 1.0.1 defaults</div><h2>Murphy’s Doctor controls and commands</h2>
+<p>These are the documented default keys and commands. The live server may have changed or disabled them. Where <code>murphy_interact</code> or a radial-menu integration is installed, doctor actions may appear in those menus instead of native prompts.</p>
+<div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Key / command</th><th>Action</th><th>Notes</th></tr></thead><tbody>
+<tr><td><strong>F3</strong></td><td>Open your own health screen.</td><td>Available to everyone by default.</td></tr>
+<tr><td><strong>K</strong> / <code>/grimoire</code></td><td>Open the medical grimoire.</td><td>Doctors only; also available via the <code>grimoire_medical</code> item or dispensary reading point.</td></tr>
+<tr><td><strong>E</strong></td><td>Examine patient.</td><td>Doctor prompt when near a patient.</td></tr>
+<tr><td><strong>R</strong></td><td>Open treatment form.</td><td>Doctor prompt near a patient.</td></tr>
+<tr><td><strong>F</strong></td><td>Revive patient in a coma.</td><td>Consumes one <code>concentrestimulant</code> by default.</td></tr>
+<tr><td><strong>G</strong></td><td>Operate.</td><td>For an eligible wound where surgery is enabled.</td></tr>
+<tr><td><strong>J</strong></td><td>Apply bandage.</td><td>Conscious patient; consumes one <code>bandage</code> and restores 30 health by default. Does not treat wounds or bleeding.</td></tr>
+<tr><td><strong>U</strong></td><td>Autopsy.</td><td>For a player in a coma when autopsy is enabled.</td></tr>
+<tr><td><strong>H</strong></td><td>Transport actions.</td><td>Contextual carry, stretcher and bed interactions.</td></tr>
+<tr><td><code>/calls</code></td><td>Open help-call board.</td><td>Doctor command; may require duty status.</td></tr>
+<tr><td><code>/stretcher</code></td><td>Unfold a field stretcher.</td><td>Doctor command; may require duty status.</td></tr>
+<tr><td><code>/incidents</code></td><td>List recent coma incident records.</td><td>Access depends on permissions.</td></tr>
+<tr><td><code>/certificates</code></td><td>List death certificates.</td><td>Access depends on permissions and autopsy setting.</td></tr>
+<tr><td><code>/invoices</code></td><td>Open unpaid medical invoices.</td><td>Available to everyone when billing is enabled.</td></tr>
+<tr><td><code>/doc:close</code></td><td>Close script windows.</td><td>Use if a window is stuck or the cursor remains captured.</td></tr>
+</tbody></table></div>
+<p>At the dispensary archive point, default contextual prompts include R to go on/off duty and G to collect pay. These are separate from the R treatment-form prompt beside a patient. Confirm the live server's prompts if they differ.</p>
+<p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/commands-and-keybinds" target="_blank" rel="noopener">Murphy’s official commands and keybinds reference</a>.</p>
+</section>
   <section class="manual-section" id="authority"><div class="manual-kicker">Chapter I · Governance</div><h2>1. Authority, purpose and scope</h2>
     <p>The WFMD exists to provide consistent, fair and immersive medical roleplay throughout the frontier. These procedures apply to all appointed medical personnel while representing the department, whether responding to a public call, treating a patient at a medical office, attending an organised event or training another member.</p>
     <ul><li>Members must follow the server rules, departmental announcements, approved SOPs and the active medical script configuration.</li><li>Where a procedure is unclear, pause and seek guidance from the next available senior member rather than inventing a rule or mechanic.</li><li>Only personnel trained and authorised for a task may perform it. Rank does not remove the requirement to demonstrate competence.</li><li>Leadership may issue temporary operational instructions. Permanent changes to department policy should be communicated to the whole team.</li></ul>
@@ -50,40 +72,55 @@
     <p>Medical personnel are not law enforcement. Do not investigate, search, detain or question a patient as an officer would. Provide relevant medical observations to the appropriate service only where permitted by server rules and the patient's circumstances.</p>
   </section>
 
-  <section class="manual-section" id="equipment"><div class="manual-kicker">Chapter V · Medical stores</div><h2>5. Medical equipment and supplies</h2>
-    <p>Use only equipment and inventory items supported by the live server and authorised for your role. The following are roleplay categories, not a promise that every item is available in every build of the medical script.</p>
-    <div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Equipment</th><th>Roleplay purpose</th><th>Standard</th></tr></thead><tbody>
-      <tr><td>Doctor's bag</td><td>Organising and carrying approved medical supplies.</td><td>Keep available while on duty.</td></tr>
-      <tr><td>Medical rags and dressings</td><td>Depicting wound cleaning, covering and dressing.</td><td>Use the configured treatment option for the injury.</td></tr>
-      <tr><td>Bandages</td><td>Basic dressing roleplay and supported in-game recovery actions.</td><td>Do not assume a bandage resolves every underlying injury.</td></tr>
-      <tr><td>Needle and thread</td><td>Depicting an authorised wound-closure procedure.</td><td>Only use where the server system and training permit.</td></tr>
-      <tr><td>Splints and supports</td><td>Depicting support for a suspected fracture or limb injury.</td><td>Follow the configured injury and treatment workflow.</td></tr>
-      <tr><td>Smelling salts</td><td>Depicting an approved attempt to rouse a patient.</td><td>Never use as a substitute for the server's unconsciousness or revival mechanics.</td></tr>
-      <tr><td>Medicines and tonics</td><td>Fictional medication items provided by the server.</td><td>Use only the in-game reference and permitted item instructions; never guess a dose.</td></tr>
-      <tr><td>Stretcher or medical wagon</td><td>Transporting a patient where the scene and mechanics support it.</td><td>Coordinate transport and handover.</td></tr>
-    </tbody></table></div>
-    <p>Keep shared supplies in the approved location, report shortages through the department's process and do not remove or use another member's property without permission. Never represent an unavailable item as having been used.</p>
-  </section>
+  <section class="manual-section" id="equipment"><div class="manual-kicker">Chapter V · Murphy’s Doctor equipment</div><h2>5. Medical equipment, items and supplies</h2>
+<p>The script uses inventory items and doctor-only interactions. The following are documented defaults for Murphy’s Doctor 1.0.1; the live server may rename, remove or alter them.</p>
+<div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Default item</th><th>Script purpose</th><th>WFMD handling</th></tr></thead><tbody>
+<tr><td><code>grimoire_medical</code></td><td>Opens the medical grimoire.</td><td>Doctor-only usable item; not consumed.</td></tr>
+<tr><td><code>bandage</code></td><td>Used by J Apply Bandage.</td><td>Consumes one and restores 30 health to a conscious patient by default; it does not heal injuries, disease or bleeding.</td></tr>
+<tr><td><code>concentrestimulant</code></td><td>Required by the default F Revive action.</td><td>One item is consumed to revive a patient in a coma.</td></tr>
+<tr><td><code>aiguille</code></td><td>Suture needle used in the prescription system and cut-wound reference.</td><td>Use only through the correct treatment or surgery workflow.</td></tr>
+<tr><td><code>ether</code></td><td>Can put a patient to sleep before an operation.</td><td>Only where supported and with patient agreement.</td></tr>
+<tr><td><code>sterile_kit</code></td><td>Prepared at the apothecary bench; reduces operation-related infection risk.</td><td>Consumed at the start of an operation in the default setup.</td></tr>
+<tr><td>Medicines</td><td>Default examples include morphine, laudanum, codeine, aspirin, quinine, digitalin, creosote, camphor, charcoal and antivenin.</td><td>Check the grimoire and live medicine configuration for the correct treatment and dose.</td></tr>
+<tr><td><code>stretcher</code></td><td>Unfolds a field stretcher.</td><td>Use the item or <code>/stretcher</code> where enabled.</td></tr>
+</tbody></table></div>
+<p>The default apothecary bench can prepare selected medicines and sterile instruments using ingredients and a preparation minigame. Recipe lists and quality thresholds are configuration-dependent. Consult the in-script grimoire and the server-approved supply list.</p>
+<p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/doctor-guide" target="_blank" rel="noopener">Official Murphy’s Doctor Guide</a>.</p>
+</section>
 
-  <section class="manual-section" id="assessment"><div class="manual-kicker">Chapter VI · Patient care</div><h2>6. Patient reception and assessment</h2>
-    <h3>Initial conversation</h3>
-    <p>Confirm the patient's name or preferred form of address, ask what happened and invite them to describe their symptoms in their own words. Do not assume the cause of an injury from appearance alone. Ask about relevant events in the scene and whether the patient has already received treatment.</p>
-    <h3>Assessment sequence</h3>
-    <ol><li><strong>Immediate condition:</strong> establish whether the patient is responsive and whether the scene requires urgent assistance.</li><li><strong>Reported problem:</strong> ask what happened, where the patient is hurt and what they are experiencing.</li><li><strong>Visible examination:</strong> describe the relevant observations using fair <code>/me</code> and <code>/do</code> roleplay.</li><li><strong>Medical system check:</strong> use the active Outsider MedicMan tools and available in-game examination information. Do not invent readings or results.</li><li><strong>Injury identification:</strong> match the system findings and scene facts to the supported condition or injury.</li><li><strong>Plan:</strong> explain the intended in-game treatment and obtain consent where possible.</li><li><strong>Reassessment:</strong> check the result of the treatment and establish whether additional care or transport is required.</li></ol>
-    <p>For a patient who cannot communicate, provide appropriate emergency roleplay within server rules and available mechanics. Do not use unconsciousness as an excuse to ignore the patient's condition or to perform unrelated procedures.</p>
-  </section>
+  <section class="manual-section" id="assessment"><div class="manual-kicker">Chapter VI · Patient examination</div><h2>6. Patient reception, health screen and examination</h2>
+<h3>Patient health screen — F3</h3><p>By default, players can open their own health screen with F3. It shows the anatomy plate and recorded injuries, hunger, thirst, body temperature and symptoms the patient feels. A sick patient generally sees only a selection of symptoms rather than the disease name, so ask the patient to describe what they feel.</p>
+<h3>Doctor examination — E</h3><p>Stand beside the patient and use Examine Patient (E), or the relevant Murphy interaction/radial action if that integration is installed. The screen displays the body chart, injuries and severity, bleeding, cold, heat and poison markers, plus vitals. Default vitals refresh every five seconds while the screen is open.</p>
+<ol><li>Introduce yourself, confirm the patient's character name and ask what happened.</li><li>Ask the patient to describe symptoms and relevant circumstances.</li><li>Use E to inspect the anatomy plate and recorded injury, severity and condition markers.</li><li>Review displayed vitals and compare them with the patient's account.</li><li>Consult the grimoire with K, <code>/grimoire</code> or the usable item to compare likely diagnoses and differential signs.</li><li>Explain the proposed in-game treatment and obtain consent where possible.</li></ol>
+<h3>What the default examination can show</h3><div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Reading</th><th>Default script interpretation</th></tr></thead><tbody>
+<tr><td>Heart rate</td><td>Approximately 75 bpm at rest; can rise with serious injury, fever or poisoning.</td></tr>
+<tr><td>Temperature</td><td>Below 35°C hypothermia; below 36°C mild hypothermia; above 38°C fever; above 39°C high fever.</td></tr>
+<tr><td>Breathing</td><td>Difficulty indicators rise as health falls through the 75%, 50% and 25% thresholds.</td></tr>
+<tr><td>Blood pressure</td><td>Low below 50% health; hypotension below 25% health.</td></tr>
+<tr><td>Status</td><td>Stable, Moderate, Unstable or Critical.</td></tr>
+<tr><td>Pupils and complexion</td><td>Dilated pupils can indicate poison; pale complexion can indicate bleeding; cyanotic can indicate cold; flushed can indicate fever or heat; jaundiced can indicate poison.</td></tr>
+<tr><td>Tremors, sweating and skin</td><td>May show shivering, involuntary tremors or disease-related signs.</td></tr></tbody></table></div>
+<p>Several diseases have overlapping symptoms and some can mask others. Use the patient's account, vital signs, circumstances and grimoire differential together. Never make a diagnosis solely from one vital sign.</p>
+</section>
 
-  <section class="manual-section" id="workflow"><div class="manual-kicker">Chapter VII · Treatment process</div><h2>7. Standard treatment workflow and MedicMan use</h2>
-    <p>The server's active medical implementation is Outsider MedicMan. Interface names, commands, keybinds, item requirements and available procedures can change with server configuration or script updates. This SOP therefore sets the required workflow rather than publishing unverified button names.</p>
-    <ol><li>Complete an in-character assessment before selecting a treatment.</li><li>Open the supported medical examination or treatment interface as configured on the server.</li><li>Review the condition and available treatment options shown by the system.</li><li>Select only a treatment supported by the system and appropriate to the member's training.</li><li>Use the corresponding in-character roleplay to explain what is being done.</li><li>Check whether the system confirms completion, failure or a remaining condition.</li><li>Reassess the patient and explain any further treatment, recovery or referral required.</li><li>Complete the required record or treatment report using the department's approved process.</li></ol>
-    <div class="manual-callout"><strong>Important distinction:</strong> a dressing or bandage may not resolve every injury or resource requirement. Where MedicMan reports that a patient requires blood or another specific resource, use only the dedicated treatment or system action configured for that requirement. Do not assume an ordinary bandage restores a separately tracked resource.</div>
-    <p>If the script behaves unexpectedly, do not repeatedly apply random items or claim a treatment succeeded. Record the issue, seek assistance from a senior doctor and report a suspected script fault through the correct server channel.</p>
-  </section>
+  <section class="manual-section" id="workflow"><div class="manual-kicker">Chapter VII · Treatment procedure</div><h2>7. Consultation, treatment form and prescription</h2>
+<p>Murphy’s Doctor records care through a signed treatment form. The form contains four tabs: Home, Constants, Symptoms and Prescriptions. Signing processes the prescription lines and archives the report.</p>
+<ol><li>Examine the patient with E and review anatomy, injuries, bleeding, cold, heat, poison and vitals.</li><li>Ask about symptoms; disease names are not automatically revealed to the patient or doctor by the health screen.</li><li>Consult the grimoire and compare symptoms, circumstances and differential diagnoses.</li><li>Open the treatment form with R.</li><li>On Home, enter the patient's first and last name, doctor notes, and any invoice amount and reason if billing applies.</li><li>Review Constants and Symptoms against the examination and patient account.</li><li>On Prescriptions, add one line for each injury or disease being treated. Select the medicine and dose or enter supported free-text advice where appropriate.</li><li>Check inventory: the default script consumes one matching medicine item for every prescription line. Out-of-stock medicines may be unavailable.</li><li>Review the entire report, draw the doctor's signature and sign only when all details are correct.</li><li>Explain the result, reassess unresolved conditions and complete any handover or follow-up.</li></ol>
+<div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Tab</th><th>What it contains</th><th>Doctor's responsibility</th></tr></thead><tbody>
+<tr><td>Home</td><td>Doctor and patient names, notes, invoice amount and reason.</td><td>Enter accurate identity and a factual summary.</td></tr>
+<tr><td>Constants</td><td>Vitals, patient status and coma cause where applicable.</td><td>Check against examination.</td></tr>
+<tr><td>Symptoms</td><td>Injuries, bleeding, cold, heat, poison, fever and withdrawal indicators.</td><td>Record only what the script shows.</td></tr>
+<tr><td>Prescriptions</td><td>Medication and dose lines or free-text advice.</td><td>Use one line per condition and confirm stock.</td></tr></tbody></table></div>
+<div class="manual-callout"><strong>Signing is final.</strong> Each medication line normally consumes one matching item. If stock is missing, signing may be refused and prescription lines cleared. Incorrect medicines or doses can cause harmful in-game effects. Check every line before signing.</div>
+<p>After signing, the script applies configured effects, notifies the patient and sends the report to dispensary archives. Signing a treatment form on a patient in a coma also wakes them. Exact medication effects and doses are controlled by the live server configuration.</p>
+<p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/doctor-guide" target="_blank" rel="noopener">Official Murphy’s Doctor step-by-step Doctor Guide</a> · <a href="https://docs.murphy-workshop.com/murphy-s-doctor/configuration/treatment-medications-and-grimoire" target="_blank" rel="noopener">Treatment, medications and grimoire configuration</a>.</p>
+</section>
 
   <section class="manual-section" id="bleeding"><div class="manual-kicker">Chapter VIII · Injury procedures</div><h2>8. Bleeding and wound care</h2>
-    <p>Identify the location and apparent extent of the wound from the scene and the medical system. Distinguish visible bleeding from any separate resource or condition tracked by MedicMan.</p>
-    <ul><li>Explain the examination and dressing process before beginning.</li><li>Use the configured wound-care treatment for the injury shown by the system.</li><li>Do not assume a single dressing resolves a deep wound, ongoing bleeding or a separately tracked blood requirement.</li><li>Where the script identifies continued bleeding or another unresolved condition, continue with the supported treatment pathway or request senior assistance.</li><li>Recheck the status after treatment and document any remaining injury or follow-up requirement.</li></ul>
-  </section>
+<p>Murphy’s Doctor tracks injuries by body area, injury type and severity, with separate bleeding indicators. In the default system, cuts and bullet wounds can cause bleeding.</p>
+<ul><li>Use E to identify the affected body part, injury type and severity.</li><li>Consult the grimoire and use the matching treatment form prescription or eligible operation to treat the wound.</li><li>One prescription line treats one injury or disease; separate wounds require separate lines.</li><li>Re-examine the patient after treatment to confirm the wound and bleeding state.</li><li>Prioritise open cut and bullet wounds. The default guide notes that untreated open wounds can progress to sepsis or tetanus after the configured period.</li></ul>
+<p>The J Apply Bandage action restores 30 health to a conscious patient and consumes one bandage by default. It does <strong>not</strong> remove an injury, cure disease or stop bleeding. The wound itself must be treated.</p>
+</section>
 
   <section class="manual-section" id="gunshot"><div class="manual-kicker">Chapter IX · Injury procedures</div><h2>9. Gunshot wounds</h2>
     <p>Gunshot incidents require careful scene coordination and a complete assessment. Confirm the reported incident and the injuries actually shown by roleplay or the medical system. Do not assume that every gunshot has the same effect.</p>
@@ -140,13 +177,14 @@
     <ul><li>Coordinate a safe approach and suitable transport where the scene requires it.</li><li>Use the appropriate supported condition and treatment options in MedicMan.</li><li>Do not assume a patient is recovered because they have been moved away from the hazard.</li><li>Record remaining symptoms, the outcome and any follow-up.</li></ul>
   </section>
 
-  <section class="manual-section" id="surgery"><div class="manual-kicker">Chapter XX · Advanced procedures</div><h2>20. Surgical procedures</h2>
-    <p>Surgery is an advanced roleplay activity and may only be undertaken where the live server system supports the procedure and the practitioner has been authorised and trained. It is not a shortcut for resolving an unclear injury.</p>
-    <h3>Before an operation</h3>
-    <ul><li>Confirm the injury or condition and the reason the procedure is required.</li><li>Confirm the patient's consent where they can provide it, or follow the server's emergency roleplay rules where they cannot.</li><li>Check the required in-game equipment and procedure options before beginning.</li><li>Ensure the operating doctor is authorised; have a trained assistant present where the scene or department requires one.</li><li>Explain the planned roleplay and allow reasonable time for the patient and other participants to respond.</li></ul>
-    <h3>During and after an operation</h3>
-    <p>Follow the sequence supported by the system. Do not invent guaranteed success or complications. Recheck the system result, explain the outcome, arrange recovery and complete the required record. Any failed action should be roleplayed fairly and should not be concealed by repeatedly rerolling until a preferred result appears.</p>
-  </section>
+  <section class="manual-section" id="surgery"><div class="manual-kicker">Chapter XX · Advanced procedures</div><h2>20. Surgery and operative treatment</h2>
+<p>In the default Murphy’s Doctor configuration, G Operate lists eligible moderate or severe bullet wounds, fractures and cuts. Surgery normally requires the doctor to be within the configured dispensary distance; item requirements may vary by server.</p>
+<h3>Preparation</h3><ul><li>Confirm an eligible wound through the examination and operation list.</li><li>Explain the procedure and obtain patient consent.</li><li>Where configured, ether may put the patient to sleep before surgery. An awake patient may move during an operation minigame.</li><li>Carry a sterile kit where required; the default kit reduces operation-related infection risk and is consumed when the operation starts.</li></ul>
+<h3>Default operation types</h3><ul><li><strong>Bullet extraction:</strong> forceps are guided into the wound to locate and remove the projectile, then the wound is packed and dressed.</li><li><strong>Suture:</strong> a curved needle is used to place four stitches across a cut.</li><li><strong>Fracture:</strong> the bone is realigned, splints are applied and the limb is wrapped. Skull and rib variants use a different sequence.</li></ul>
+<p>Some installations use on-screen minigames instead of the 3D world procedure. The official default guide states that a quality result below 50% fails; successful operations reduce the wound to minor. Surgical slips can cause sepsis, and a sterile kit reduces that risk. Re-examine after surgery.</p>
+<p>Do not attempt procedures that are not offered by the live script or that fall outside your authorisation. Never guarantee success before the operation resolves.</p>
+<p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/doctor-guide" target="_blank" rel="noopener">Official Doctor Guide — Surgery</a>.</p>
+</section>
 
   <section class="manual-section" id="amputation"><div class="manual-kicker">Chapter XXI · Advanced procedures</div><h2>21. Amputation</h2>
     <p>Amputation is an exceptional, consequential roleplay procedure. It must never be performed casually, as punishment or without clear authority under the server's rules. The procedure must be supported by the medical system and approved by the appropriate departmental leadership.</p>
@@ -154,29 +192,37 @@
     <p>If the procedure is not supported by the server's mechanics or policy, do not attempt to introduce it unilaterally.</p>
   </section>
 
-  <section class="manual-section" id="pain"><div class="manual-kicker">Chapter XXII · Supportive care</div><h2>22. Pain management and medication control</h2>
-    <p>Use medicines only as fictional in-game items and only in accordance with the current server medical reference. The department does not publish real-world dosage advice in this handbook.</p>
-    <ul><li>Confirm the condition and the medicine listed for it in the active medical system.</li><li>Never guess or improvise a dose, repeat an item use to force an outcome, or combine medicines without an approved mechanic.</li><li>Explain the intended roleplay and confirm the patient is willing to receive the treatment where possible.</li><li>Check whether the system confirms the treatment and note any remaining condition.</li><li>Report missing, unclear or apparently incorrect medication information to a senior doctor.</li></ul>
-  </section>
+  <section class="manual-section" id="pain"><div class="manual-kicker">Chapter XXII · Medication control</div><h2>22. Medication, doses and pain management</h2>
+<p>Medicines in Murphy’s Doctor are fictional inventory items. The grimoire defines their indications and the live treatment configuration determines the actual effects. The following are default examples, not guaranteed server settings.</p>
+<div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Condition</th><th>Default guide examples</th></tr></thead><tbody>
+<tr><td>Bruise / blunt trauma</td><td>Aspirin 300 mg for bruise; codeine 15 mg or laudanum 25 drops for blunt trauma.</td></tr>
+<tr><td>Cut / bullet wound / fracture</td><td>Suture needle for cut; morphine 10 mg for bullet wound or fracture. Eligible moderate and severe wounds may be operated on.</td></tr>
+<tr><td>Burns</td><td>Morphine, laudanum, chamomile balm or healing balm, according to the default grimoire entry.</td></tr>
+<tr><td>Poison</td><td>Depending on the condition: antivenin, charcoal, quinine or emetic.</td></tr>
+<tr><td>Cold / heat</td><td>Hypothermia is treated by warming; heat and fever conditions use the matching grimoire entry and cooling steps.</td></tr>
+</tbody></table></div>
+<p>The official guide warns that a weak dose may consume an item without healing; a correct dose works as intended; an overdose may treat but also make the patient ill. Wrong medicines may have no effect or cause adverse effects, including coma in some cases.</p>
+<ul><li>Use the grimoire's current entry and server-configured dose.</li><li>Never guess, experiment or combine medicines on a patient.</li><li>One prescription line treats one condition; separate injuries and diseases require separate lines.</li><li>Check inventory before signing because each medicine line normally consumes one matching item.</li><li>Ask a Senior Doctor or above when the diagnosis or dose is unclear.</li></ul>
+<p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/doctor-guide" target="_blank" rel="noopener">Official Doctor Guide — prescriptions, doses and mistakes</a>.</p>
+</section>
 
-  <section class="manual-section" id="aftercare"><div class="manual-kicker">Chapter XXIII · Recovery</div><h2>23. Recovery, discharge and aftercare</h2>
-    <p>Finishing a treatment interaction does not automatically mean the patient's entire situation is resolved. Confirm the system result and communicate the next step in character.</p>
-    <ul><li>Explain what treatment was completed and whether the medical system still reports an injury or condition.</li><li>Give only server-supported recovery instructions. Do not invent medical restrictions or force a recovery timeline onto another player.</li><li>Arrange further assessment, a return visit or transport where required by the system or agreed scene.</li><li>Confirm the patient understands the plan before discharge where possible.</li><li>Complete the report and ensure any prescription or archive entry is accurate.</li></ul>
-  </section>
+  <section class="manual-section" id="aftercare"><div class="manual-kicker">Chapter XXIII · Recovery</div><h2>23. Recovery, dispensary beds and discharge</h2>
+<p>Murphy’s Doctor dispensaries contain beds for continued care. Use the contextual transport actions to carry a patient or move them by stretcher, then place them in an available bed.</p>
+<ul><li>In the default script, injuries recover four times faster in a bed, health returns over time, and bleeding, wounds and diseases do not reduce health while the patient remains in bed.</li><li>A patient in a coma remains asleep in bed until revived.</li><li>Stand beside the bed and use the discharge action when care is complete. A conscious patient may get up independently.</li><li>Stays of two minutes or more are recorded in dispensary archives as signed reports in the default setup.</li><li>Reassess and explain any remaining conditions before discharge.</li></ul>
+<p>Do not state that an injury is healed until the script shows that it has been resolved. A bandage restores health only; it does not remove wounds, cure disease or stop bleeding.</p>
+</section>
 
-  <section class="manual-section" id="death"><div class="manual-kicker">Chapter XXIV · Serious incidents</div><h2>24. Death handling and unsuccessful treatment</h2>
-    <p>Medical personnel must respect the server's death, incapacitation and revival mechanics. Do not declare a character dead, revive them or override a scene outcome outside the permitted game rules.</p>
-    <ul><li>Check the patient's actual in-game state and the information available from the medical system.</li><li>Where the patient is incapacitated, follow the server's configured emergency and revival procedure if one is available and permitted.</li><li>Where the server or authorised scene establishes death, follow the required notification, documentation and handover process.</li><li>Do not pressure another player to accept a death outcome or use medical authority to force a permanent character consequence.</li><li>Keep the scene respectful, avoid unnecessary spectators and communicate with the appropriate leadership or authorities.</li></ul>
-    <p>Where an outcome is uncertain or disputed, pause and refer the matter to the appropriate server or departmental authority rather than making a unilateral decision.</p>
-  </section>
+  <section class="manual-section" id="death"><div class="manual-kicker">Chapter XXIV · Coma, autopsy and death records</div><h2>24. Coma, revival and death handling</h2>
+<h3>Coma and revival</h3><p>A player in a coma lies on the ground with a timer in the default system. F revives them using one <code>concentrestimulant</code>. A signed treatment form can also wake a patient in a coma. After revival, severe injuries become moderate and still require treatment. An unpaid invoice does not block treatment for a patient in a coma.</p>
+<h3>Autopsy and death certificates</h3><ul><li>Where enabled, U performs an autopsy on a player in a coma. A dead NPC can be examined through the contextual E interaction.</li><li>The default process produces a death certificate with supported findings such as cause, weapon, fatal wound, estimated time and place, and physical signs.</li><li>Enter only findings supplied by the script and sign the certificate when accurate. It is saved to the dispensary archive and, for players, to the medical file.</li><li>Use <code>/certificates</code> and <code>/incidents</code> only where the configured permissions allow it.</li></ul>
+<p>Respect server death rules and the player's roleplay. Do not declare death, revive a character or force a permanent outcome outside the configured mechanics and approved scene rules. Refer uncertainty to authorised leadership.</p>
+</section>
 
-  <section class="manual-section" id="records"><div class="manual-kicker">Chapter XXV · Administration</div><h2>25. Patient records, prescriptions and reports</h2>
-    <p>Accurate records support continuity, accountability and future roleplay. Use only the department's approved record-keeping tools and never enter patient details into public channels.</p>
-    <h3>Minimum record information</h3>
-    <ul><li>Patient character name and date or incident reference, where required.</li><li>Attending doctor and any assisting practitioner.</li><li>Reported incident and the condition or injury confirmed by the system.</li><li>Treatment actually performed and the result shown by the system.</li><li>Prescription or supply issued, where applicable and authorised.</li><li>Transport, discharge, referral or follow-up information.</li></ul>
-    <p>Complete prescriptions from verified in-game information. Check the medicine and quantity against the current system reference before submission. Do not sign, submit or close a treatment record until you have checked it; where the system consumes an item or submits a report on confirmation, understand that effect before proceeding.</p>
-    <p>Never fabricate an examination, treatment, prescription, patient signature or attendance record. Correct mistakes through the approved amendment process and notify a senior member when a record may have affected another player.</p>
-  </section>
+  <section class="manual-section" id="records"><div class="manual-kicker">Chapter XXV · Administration</div><h2>25. Patient records, medical files and archives</h2>
+<p>When a doctor signs a treatment form, the report is sent to the relevant dispensary archives. The archive point can be used to search reports by patient or doctor name, depending on server configuration.</p>
+<ul><li>Enter the correct patient first and last name and factual doctor notes.</li><li>Check Constants and Symptoms against the examination before signing.</li><li>Ensure each prescription line has the correct medicine and dose and that the required inventory item is present.</li><li>Check invoice amount and reason against the approved WFMD price list and server billing rules.</li><li>Use the Medical File tab only for information supported by the script or roleplay, such as blood type, allergies, chronic conditions, notes, active diseases, immunity, previous reports, invoices or certificates where enabled.</li><li>Keep patient details confidential. Never fabricate a treatment, prescription, signature, examination or attendance record.</li></ul>
+<p>Correct mistakes through the approved departmental process and notify a senior member when an error may affect another player.</p>
+</section>
 
   <section class="manual-section" id="mass-casualty"><div class="manual-kicker">Chapter XXVI · Major incidents</div><h2>26. Major incidents and multiple patients</h2>
     <p>At a large incident, medical personnel should communicate clearly and work within their rank and competence. The senior available doctor should coordinate the medical response unless another arrangement has been agreed with the relevant services.</p>
@@ -188,6 +234,6 @@
     <ul><li>Do not use patient information for personal advantage, harassment, gossip or unrelated roleplay.</li><li>Refer complaints about treatment or staff conduct to the Chief Doctor or appropriate leadership.</li><li>Keep a factual account of an incident under review. Separate observed events from assumptions or personal opinion.</li><li>Cooperate with reasonable departmental reviews and correct confirmed procedural mistakes.</li><li>Repeated or serious disregard for these procedures may result in retraining, restricted duties or departmental action under the server's rules.</li></ul>
   </section>
 
-  <div class="manual-endnote"><strong>Department notice</strong><p>This manual is intended to be read alongside the current server rules, approved medical item reference and the live Outsider MedicMan configuration. Leadership should amend the handbook when server mechanics or official policy change.</p></div>
+  <div class="manual-endnote"><strong>Department notice</strong><p>This manual is intended to be read alongside the current server rules, approved medical item reference and the live Murphy’s Doctor configuration. Leadership should amend the handbook when server mechanics or official policy change.</p></div>
 </main>
 <footer><div class="footer-inner"><div><strong>Wild Frontier Medical Department</strong><small>Official Department Portal · 1907 Edition</small></div><div class="footer-links"><a href="index.html" >Home</a><a href="roster.html" >Staff Roster</a><a href="handbook.html" aria-current="page">Handbook</a><a href="academy.html" >Training Academy</a><a href="library.html" >Medical Library</a><a href="recruitment.html" >Recruitment</a></div></div></footer><script src="assets/js/site.js"></script></body></html>
