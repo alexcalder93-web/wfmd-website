@@ -28,6 +28,13 @@ async function cacheMember(env, userId, displayName, roles, checkedAt, statusCod
 }
 
 async function fetchMember(env, userId, now) {
+  const cached = await env.DB.prepare(
+    "SELECT retry_after FROM discord_member_cache WHERE guild_id = ? AND discord_user_id = ?"
+  ).bind(env.DISCORD_GUILD_ID, userId).first();
+  if (cached && Number(cached.retry_after) > now) {
+    return { ok: false, reason: "rate_limited", retryAfter: Number(cached.retry_after) - now };
+  }
+
   let response;
   try {
     response = await fetch(
@@ -104,6 +111,8 @@ async function recordMemberState(env, rosterEntry, member, now) {
     state = null;
   }
 
+  const wasOnDutyForLinkedUser = Boolean(state && state.is_on_duty);
+
   if (!state) {
     const sessionId = member.onDuty
       ? await startSession(env, rosterId, userId, now)
@@ -135,7 +144,7 @@ async function recordMemberState(env, rosterEntry, member, now) {
 
   // This value is refreshed while the member is on duty and stamped again when they
   // leave duty, so it represents the last confirmed point of their most recent shift.
-  if (member.onDuty || (previous && Boolean(previous.is_on_duty))) {
+  if (member.onDuty || wasOnDutyForLinkedUser) {
     await env.DB.prepare(
       "UPDATE roster SET last_on_duty_at = ? WHERE id = ? AND discord_user_id = ?"
     ).bind(now, rosterId, userId).run();
