@@ -18,6 +18,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     }[character]));
   }
 
+  function formatLastOnDuty(value) {
+    if (!value) return "Not recorded";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Not recorded";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(date);
+  }
+
   async function requestJson(url, options) {
     const response = await fetch(url, Object.assign({
       credentials: "same-origin",
@@ -53,7 +64,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderEntries() {
     if (!entries.length) {
-      rowsBody.innerHTML = '<tr><td colspan="4">No roster entries have been added.</td></tr>';
+      rowsBody.innerHTML = '<tr><td colspan="5">No roster entries have been added.</td></tr>';
       return;
     }
 
@@ -66,6 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         '<td><strong>' + escapeHtml(person.characterName) + '</strong><small>' + escapeHtml(person.rank) + '</small></td>' +
         '<td>' + escapeHtml(activity) + '</td>' +
         '<td>' + escapeHtml(duty) + '</td>' +
+        '<td class="last-duty-cell">' + escapeHtml(formatLastOnDuty(person.lastOnDutyAt)) + '</td>' +
         '<td class="action-cell">' + actions + '</td>' +
         '</tr>';
     }).join("");
