@@ -19,6 +19,7 @@ export async function cachedGuildMember({ db, guildId, userId, authorization }) 
         ok: true,
         displayName: cached.display_name || "",
         roles: JSON.parse(cached.roles_json || "[]"),
+        checkedAt: Number(cached.checked_at),
         fromCache: true
       };
     }
@@ -33,7 +34,8 @@ export async function cachedGuildMember({ db, guildId, userId, authorization }) 
       fromCache: true,
       stale: Number(cached.checked_at) > 0 ? {
         displayName: cached.display_name || "",
-        roles: JSON.parse(cached.roles_json || "[]")
+        roles: JSON.parse(cached.roles_json || "[]"),
+        checkedAt: Number(cached.checked_at)
       } : null
     };
   }
@@ -61,7 +63,8 @@ export async function cachedGuildMember({ db, guildId, userId, authorization }) 
       retryAfter,
       stale: cached && Number(cached.checked_at) > 0 ? {
         displayName: cached.display_name || "",
-        roles: JSON.parse(cached.roles_json || "[]")
+        roles: JSON.parse(cached.roles_json || "[]"),
+        checkedAt: Number(cached.checked_at)
       } : null
     };
   }
@@ -84,7 +87,7 @@ export async function cachedGuildMember({ db, guildId, userId, authorization }) 
     "INSERT INTO discord_member_cache (guild_id, discord_user_id, display_name, roles_json, checked_at, retry_after, status_code) VALUES (?, ?, ?, ?, ?, 0, 200) ON CONFLICT(guild_id, discord_user_id) DO UPDATE SET display_name = excluded.display_name, roles_json = excluded.roles_json, checked_at = excluded.checked_at, retry_after = 0, status_code = 200"
   ).bind(guildId, userId, displayName, JSON.stringify(roles), now).run();
 
-  return { ok: true, displayName, roles, fromCache: false };
+  return { ok: true, displayName, roles, checkedAt: now, fromCache: false };
 }
 
 export async function dutyDetails(record, env, db) {
@@ -104,9 +107,12 @@ export async function dutyDetails(record, env, db) {
     });
 
     if (member.ok) {
+      const onDuty = member.roles.includes(env.ON_DUTY_ROLE_ID);
       return {
         discordName: member.displayName || fallbackName,
-        dutyStatus: member.roles.includes(env.ON_DUTY_ROLE_ID) ? "On Duty" : "Off Duty"
+        dutyStatus: onDuty ? "On Duty" : "Off Duty",
+        confirmedOnDuty: onDuty,
+        lastOnDutyAt: onDuty ? Number(member.checkedAt || Math.floor(Date.now() / 1000)) : null
       };
     }
 
