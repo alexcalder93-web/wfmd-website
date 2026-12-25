@@ -153,6 +153,64 @@ async function recordMemberState(env, rosterEntry, member, now) {
   return { sessionsStarted, sessionsEnded };
 }
 
+async function applyActivityStatus(env, rosterEntry, now) {
+  const row = await env.DB.prepare(
+    "SELECT character_name, discord_user_id, activity, last_on_duty_at FROM roster WHERE id = ?"
+  ).bind(rosterEntry.id).first();
+  if (!row || row.character_name === "Vacant" || row.activity === "LOA" || row.activity === "Suspended") {
+    return false;
+  }
+
+  const state = await env.DB.prepare(
+    "SELECT discord_user_id, tracking_started_at FROM duty_tracker_state WHERE roster_id = ?"
+  ).bind(rosterEntry.id).first();
+  if (!state || state.discord_user_id !== row.discord_user_id) return false;
+
+  const cutoff = now - 7 * 24 * 60 * 60;
+  const countRow = await env.DB.prepare(
+    "SELECT COUNT(*) AS sessions_last_7_days FROM duty_sessions WHERE roster_id = ? AND discord_user_id = ? AND (started_at >= ? OR ended_at >= ? OR ended_at IS NULL)"
+  ).bind(rosterEntry.id, row.discord_user_id, cutoff, cutoff).first();
+  const sessions = Number(countRow && countRow.sessions_last_7_days) || 0;
+  const lastOnDutyAt = Number(row.last_on_duty_at) || 0;
+  const lastDutyWasWithinFourDays = lastOnDutyAt > 0 && now - lastOnDutyAt <= 4 * 24 * 60 * 60;
+
+  let nextActivity = row.activity;
+  if (sessions >= 3 && lastDutyWasWithinFourDays) {
+    nextActivity = "Active";
+  } else if (sessions >= 1) {
+    nextActivity = "Semi Active";
+  } else if (now - Number(state.tracking_started_at) >= 7 * 24 * 60 * 60) {
+    nextActivity = "Inactive";
+  } else {
+    return false;
+  }
+
+  if (nextActivity === row.activity) return false;
+
+  await env.DB.prepare(
+    "UPDATE roster SET activity = ?, updated_at = ? WHERE id = ?"
+  ).bind(nextActivity, new Date(now * 1000).toISOString(), rosterEntry.id).run();
+
+  await env.DB.prepare(
+    "INSERT INTO audit_log (actor_discord_id, actor_discord_name, action, target_id, target_name, details_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).bind(
+    "system",
+    "WFMD Duty Tracker",
+    "Automatic activity status update",
+    rosterEntry.id,
+    row.character_name,
+    JSON.stringify({
+      previousActivity: row.activity,
+      newActivity: nextActivity,
+      dutySessionsLast7Days: sessions,
+      lastOnDutyAt: lastOnDutyAt ? new Date(lastOnDutyAt * 1000).toISOString() : null
+    }),
+    new Date(now * 1000).toISOString()
+  ).run();
+
+  return true;
+}
+
 async function runDutyTracker(env) {
   if (!env.DB) throw new Error("D1 binding DB is missing.");
   if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID || !env.ON_DUTY_ROLE_ID) {
@@ -172,6 +230,7 @@ async function runDutyTracker(env) {
     sessionsStarted: 0,
     sessionsEnded: 0,
     skipped: 0,
+    activityChanges: 0,
     errors: []
   };
 
@@ -183,7 +242,8 @@ async function runDutyTracker(env) {
       const member = await fetchMember(env, entry.discord_user_id, now);
       if (!member.ok) return { entry, member, changed: null };
       const changed = await recordMemberState(env, entry, member, now);
-      return { entry, member, changed };
+      const activityChanged = await applyActivityStatus(env, entry, now);
+      return { entry, member, changed, activityChanged };
     }));
 
     for (const result of results) {
@@ -198,6 +258,7 @@ async function runDutyTracker(env) {
       totals.checked += 1;
       totals.sessionsStarted += result.changed.sessionsStarted;
       totals.sessionsEnded += result.changed.sessionsEnded;
+      if (result.activityChanged) totals.activityChanges += 1;
     }
   }
 
