@@ -18,9 +18,9 @@ Run `migrations/0002_discord_member_cache.sql` once in the production `wfmd-rost
 
 ## Roster fields and rules
 
-The public roster shows departmental rank, character name, in-character Telegram number, Discord name, activity and duty status.
+The public roster shows departmental rank, character name, in-character Telegram number, Discord name, activity, live duty status and the last time the ON DUTY role was confirmed.
 
-Activity is selected by an authorised editor and must be one of:
+Activity must be one of the following values. Active, Semi Active and Inactive are automatically recalculated from the last confirmed ON DUTY time. LOA and Suspended are protected special statuses selected by an authorised editor:
 
 - Active
 - Semi Active
@@ -28,9 +28,11 @@ Activity is selected by an authorised editor and must be one of:
 - LOA
 - Suspended
 
-When LOA is selected, an end date is mandatory. The entered date is the final day of leave; after that date has passed, the next roster refresh automatically returns the entry to Active and clears the LOA date.
+When LOA is selected, an end date is mandatory. The entered date is the final day of leave; after that date has passed, the next roster refresh clears the LOA date and returns the entry to automatic activity assessment.
 
 Duty status is not edited manually. For a linked Discord account, the website checks the member's current roles and shows **On Duty** when the configured ON DUTY role is present, otherwise **Off Duty**. A member without a linked Discord User ID cannot be checked and appears Off Duty. If Discord cannot be reached or the bot is not configured, the roster displays Unavailable rather than guessing.
+
+The last-on-duty timestamp records the most recent roster refresh that confirmed the member held the ON DUTY role. It is a last-seen timestamp, not a historical Discord role-change audit. When a member is confirmed On Duty, activity returns to Active. More than four days since the last confirmed duty check sets Semi Active; seven days or more sets Inactive. LOA and Suspended are not overridden. An entry with no recorded timestamp is not aged automatically. The public roster checks when it loads and approximately once per minute while open, so automatic updates occur on roster requests rather than in a separate background scheduler.
 
 The Discord Name column prefers the member's current server nickname, then Discord global display name, then username. The editor's Discord Name field is used as a fallback.
 
@@ -45,7 +47,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 1. In Cloudflare, create a Pages project connected to the GitHub repository `alexcalder93-web/wfmd-website`, using the `main` branch.
 2. Choose no framework preset, leave the build command empty, and set the build output directory to `.` (the repository root).
 3. Create a Cloudflare D1 database, for example `wfmd-roster`.
-4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. This creates the roster, Discord sessions and audit log, and inserts the six current department positions.
+4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. This creates the roster, Discord sessions and audit log, and inserts the six current department positions. Then run `migrations/0002_discord_member_cache.sql` once and `migrations/0003_last_on_duty_tracking.sql` once in the same production database.
 5. In the Pages project, open **Settings → Bindings** and add a D1 database binding with variable name **DB**, connected to the database you created.
 6. Add the environment variables below under **Settings → Variables and Secrets**. Set them for the Production environment.
 
