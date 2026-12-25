@@ -57,6 +57,7 @@
           <th>Activity</th>
           <th>Duty Status</th>
           <th>Last On Duty</th>
+          <th>Duty Sessions (7 Days)</th>
         </tr>
       </thead>
       <tbody id="roster-body">
@@ -65,9 +66,9 @@
     </table>
   </div>
   <div class="notice" style="margin-top:22px">
-    <strong>Roster information:</strong> Duty Status is read from each linked member's Discord <strong>ON DUTY</strong> role. The website records the last time that role was confirmed. Activity is automatically set to <strong>Active</strong> while On Duty or within four days of the last confirmed duty check, <strong>Semi Active</strong> after more than four days, and <strong>Inactive</strong> after seven days or more. <strong>LOA</strong> and <strong>Suspended</strong> are not changed by this automatic check. Telegram numbers on this public page should be in-character contact numbers only.
+    <strong>Roster information:</strong> Duty Status is read from each linked member's Discord <strong>ON DUTY</strong> role. The website records the last time that role was confirmed. Activity is automatically set to <strong>Active</strong> after at least three separate duty sessions in the last seven days, provided the last duty time is within four days; <strong>Semi Active</strong> after one or two sessions, or when the last duty was more than four days ago; and <strong>Inactive</strong> when there have been no sessions for seven days. <strong>LOA</strong> and <strong>Suspended</strong> are not changed by this automatic check. Telegram numbers on this public page should be in-character contact numbers only.
   </div>
-  <p class="small-print">Last On Duty shows the last time the website confirmed the Discord role during a roster refresh; it is not a historical Discord audit log. The roster checks members when the page loads and approximately once per minute while open. New timestamps begin recording after the tracking migration is installed. LOA dates show the final day of approved leave; expired leave returns to automatic activity assessment on the next refresh.</p>
+  <p class="small-print">Last On Duty shows the latest confirmation from the duty tracker. Duty Sessions counts separate observed ON DUTY sessions in the rolling seven-day window. The tracker checks Discord once per minute; sessions shorter than a minute may be missed. New session history begins when the duty tracker is enabled, so previous sessions cannot be reconstructed. LOA dates show the final day of approved leave; expired leave returns to automatic activity assessment on the next refresh.</p>
 </main>
 
 <footer>
