@@ -18,21 +18,24 @@ Run `migrations/0002_discord_member_cache.sql` once in the production `wfmd-rost
 
 ## Roster fields and rules
 
-The public roster shows departmental rank, character name, in-character Telegram number, Discord name, activity, live duty status and the last time the ON DUTY role was confirmed.
+The public roster shows departmental rank, character name, in-character Telegram number, Discord name, activity, live duty status, last confirmed ON DUTY time and the number of duty sessions in the rolling seven-day window.
 
-Activity must be one of the following values. Active, Semi Active and Inactive are automatically recalculated from the last confirmed ON DUTY time. LOA and Suspended are protected special statuses selected by an authorised editor:
+Activity is automatically calculated for linked Discord accounts using these rules:
 
-- Active
-- Semi Active
-- Inactive
-- LOA
-- Suspended
+- **Active:** at least 3 separate ON DUTY sessions in the last 7 days, and the last confirmed duty time is within the last 4 days.
+- **Semi Active:** 1–2 sessions in the last 7 days, or 3 or more sessions but the last confirmed duty time is more than 4 days ago.
+- **Inactive:** no sessions in the last 7 days, after the account has completed its initial 7-day observation period.
+- **LOA** and **Suspended:** protected special statuses. Automatic activity checks do not overwrite them.
+
+A new or newly linked Discord account receives a 7-day observation period before zero sessions can cause an automatic Inactive status. Changing the Discord User ID starts a fresh observation period and does not carry the previous account's sessions into the new account's totals.
+
+The separate `duty-tracker/worker.js` Cloudflare Worker checks linked members' current ON DUTY roles once per minute. When it observes a change from Off Duty to On Duty, it opens a duty session. When it observes the role removed, it closes that session. The public roster and management page show the session count and last confirmed duty time.
+
+This is one-minute polling rather than a live Discord Gateway event connection. A duty session that starts and ends entirely between two checks (for example, a session shorter than one minute) may not be counted. The tracker needs to remain deployed and its Cron Trigger enabled for session history to continue.
 
 When LOA is selected, an end date is mandatory. The entered date is the final day of leave; after that date has passed, the next roster refresh clears the LOA date and returns the entry to automatic activity assessment.
 
 Duty status is not edited manually. For a linked Discord account, the website checks the member's current roles and shows **On Duty** when the configured ON DUTY role is present, otherwise **Off Duty**. A member without a linked Discord User ID cannot be checked and appears Off Duty. If Discord cannot be reached or the bot is not configured, the roster displays Unavailable rather than guessing.
-
-The last-on-duty timestamp records the most recent roster refresh that confirmed the member held the ON DUTY role. It is a last-seen timestamp, not a historical Discord role-change audit. When a member is confirmed On Duty, activity returns to Active. More than four days since the last confirmed duty check sets Semi Active; seven days or more sets Inactive. LOA and Suspended are not overridden. An entry with no recorded timestamp is not aged automatically. The public roster checks when it loads and approximately once per minute while open, so automatic updates occur on roster requests rather than in a separate background scheduler.
 
 The Discord Name column prefers the member's current server nickname, then Discord global display name, then username. The editor's Discord Name field is used as a fallback.
 
@@ -47,7 +50,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 1. In Cloudflare, create a Pages project connected to the GitHub repository `alexcalder93-web/wfmd-website`, using the `main` branch.
 2. Choose no framework preset, leave the build command empty, and set the build output directory to `.` (the repository root).
 3. Create a Cloudflare D1 database, for example `wfmd-roster`.
-4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. This creates the roster, Discord sessions and audit log, and inserts the six current department positions. Then run `migrations/0002_discord_member_cache.sql` once and `migrations/0003_last_on_duty_tracking.sql` once in the same production database.
+4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql` and `migrations/0004_duty_sessions.sql`, in that order, once each in the same production database.
 5. In the Pages project, open **Settings → Bindings** and add a D1 database binding with variable name **DB**, connected to the database you created.
 6. Add the environment variables below under **Settings → Variables and Secrets**. Set them for the Production environment.
 
@@ -71,6 +74,22 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 9. Redeploy the Cloudflare Pages project after setting the binding and environment variables. Use the Cloudflare Pages `pages.dev` address as the interactive website address.
 
 To copy Discord IDs, enable Developer Mode in Discord, then right-click the server, roles and members and choose **Copy ID**. Enter the ON DUTY role ID and the permitted editor/admin role IDs in Cloudflare. The website checks role IDs, not role names, so renaming a role will not break permission checks.
+
+## Deploy the separate duty tracker Worker
+
+The Pages website cannot run a scheduled job by itself, so duty-session monitoring runs in a small separate Cloudflare Worker. The source is `duty-tracker/worker.js` in this repository.
+
+1. In Cloudflare, open **Workers & Pages → Create application → Create Worker**. Give it a name such as `wfmd-duty-tracker`, deploy the starter Worker, then choose **Edit code**.
+2. Replace the starter code with the complete contents of [`duty-tracker/worker.js`](https://github.com/alexcalder93-web/wfmd-website/blob/main/duty-tracker/worker.js) and deploy.
+3. In the Worker, open **Settings → Bindings → Add → D1 database**. Set the variable name to `DB` and select the existing production database `wfmd-roster`.
+4. Under **Settings → Variables and Secrets**, add the following Production values:
+   - Text: `DISCORD_GUILD_ID` = your WFMD Discord server ID.
+   - Text: `ON_DUTY_ROLE_ID` = your ON DUTY role ID.
+   - Secret: `DISCORD_BOT_TOKEN` = the same bot token already used by the website.
+5. Open **Settings → Triggers → Cron Triggers** and add the schedule `* * * * *` (once every minute).
+6. Open the Worker URL followed by `/health`. It should return JSON showing the service name, number of tracked staff and the last check time.
+
+The Worker uses the bot token only on the server side and shares the existing D1 database. It does not require message permissions or the Discord Gateway privileged intents. Keep the Worker deployed and its Cron Trigger enabled.
 
 ## Updating the roster
 
