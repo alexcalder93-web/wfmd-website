@@ -50,7 +50,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 1. In Cloudflare, create a Pages project connected to the GitHub repository `alexcalder93-web/wfmd-website`, using the `main` branch.
 2. Choose no framework preset, leave the build command empty, and set the build output directory to `.` (the repository root).
 3. Create a Cloudflare D1 database, for example `wfmd-roster`.
-4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql` and `migrations/0004_duty_sessions.sql`, in that order, once each in the same production database.
+4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql` and `migrations/0004_duty_sessions.sql`, in that order, once each in the same production database. Run `migrations/0005_duty_notifications.sql` as well when enabling Discord duty announcements.
 5. In the Pages project, open **Settings → Bindings** and add a D1 database binding with variable name **DB**, connected to the database you created.
 6. Add the environment variables below under **Settings → Variables and Secrets**. Set them for the Production environment.
 
@@ -90,6 +90,18 @@ The Pages website cannot run a scheduled job by itself, so duty-session monitori
 6. Open the Worker URL followed by `/health`. It should return JSON showing the service name, number of tracked staff and the last check time.
 
 The Worker uses the bot token only on the server side and shares the existing D1 database. It does not require message permissions or the Discord Gateway privileged intents. Keep the Worker deployed and its Cron Trigger enabled.
+
+### Optional Discord On Duty announcements
+
+The duty tracker can maintain one announcement per doctor in a separate Discord server. It posts a message when the linked WFMD member is observed with the ON DUTY role, stores that message ID in D1, and deletes the same message when the member is observed Off Duty. The messages are plain text and do not ping members.
+
+1. Invite the same bot application to the second Discord server. In the target channel, grant the bot **View Channel** and **Send Messages**. It does not need Administrator, Manage Messages, Read Message History or Manage Roles to delete messages authored by itself.
+2. Run `migrations/0005_duty_notifications.sql` once in the same production `wfmd-roster` D1 database used by the Worker.
+3. In the `wfmd-duty-tracker` Worker, add a Production Text variable named `DUTY_NOTIFICATION_CHANNEL_ID` and set its value to the destination text channel ID.
+4. Deploy the updated `duty-tracker/worker.js` source. Keep the existing `DB` binding, Discord secrets and `* * * * *` Cron Trigger.
+5. Open `/health` on the Worker URL. The response should include `"notificationsEnabled": true` once the destination channel variable is configured.
+
+The Worker stores each message's channel ID and message ID in `duty_notification_messages`. When a doctor goes Off Duty, it deletes that exact message. If the bot cannot post or delete, the scheduled run logs a notification error and retries on a later check. This remains one-minute polling, not instant Gateway event delivery.
 
 ## Updating the roster
 
