@@ -20,6 +20,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     return "";
   }
 
+  function formatLastOnDuty(value) {
+    if (!value) return "Not recorded";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Not recorded";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      dateStyle: "medium",
+      timeStyle: "short"
+    }).format(date);
+  }
+
   function render(rows) {
     body.innerHTML = rows.map(person => {
       const activity = person.activityLabel || person.activity || "Not listed";
@@ -31,6 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         '<td>' + escapeHtml(person.discordName || "—") + '</td>' +
         '<td><span class="status ' + badgeClass(person.activity) + '">' + escapeHtml(activity) + '</span></td>' +
         '<td><span class="status ' + badgeClass(duty) + '">' + escapeHtml(duty) + '</span></td>' +
+        '<td class="last-duty-cell">' + escapeHtml(formatLastOnDuty(person.lastOnDutyAt)) + '</td>' +
         '</tr>';
     }).join("");
   }
@@ -39,7 +51,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const query = (document.getElementById("roster-search")?.value || "").toLowerCase();
     const filtered = roster.filter(person => [
       person.rank, person.characterName, person.name, person.telegramNumber,
-      person.discordName, person.activityLabel, person.activity, person.dutyStatus
+      person.discordName, person.activityLabel, person.activity, person.dutyStatus, person.lastOnDutyAt
     ].join(" ").toLowerCase().includes(query));
     render(filtered);
   }
@@ -58,7 +70,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!response.ok) throw new Error("Static roster is not available.");
       roster = await response.json();
     } catch {
-      body.innerHTML = '<tr><td colspan="6">The roster could not be loaded.</td></tr>';
+      body.innerHTML = '<tr><td colspan="7">The roster could not be loaded.</td></tr>';
       return;
     }
   }
