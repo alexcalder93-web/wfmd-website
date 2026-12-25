@@ -1,4 +1,85 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="The public register of Wild Frontier Medical Department appointments."><title>Staff Roster | Wild Frontier Medical Department</title><link rel="stylesheet" href="assets/css/styles.css"></head><body>
-<header class="site-header"><div class="header-inner"><div class="masthead"><div class="seal">✚<span>WFMD</span></div><div><div class="brand-kicker">Service · Skill · Duty</div><div class="brand-name">Wild Frontier Medical Department</div><div class="brand-sub">Official Department Portal · 1907 Edition</div></div><button class="mobile-toggle" aria-expanded="false">Menu</button></div><nav class="main-nav"><a href="index.html" >Home</a><a href="roster.html" aria-current="page">Staff Roster</a><a href="handbook.html" >Handbook</a><a href="academy.html" >Training Academy</a><a href="library.html" >Medical Library</a><a href="recruitment.html" >Recruitment</a></nav></div></header>
-<section class="page-hero"><div class="page-hero-inner"><div class="eyebrow">Wild Frontier · 1907</div><h1>Staff Roster</h1><p>The public register of Wild Frontier Medical Department appointments.</p></div></section><main class="container"><div class="section-heading"><div><div class="eyebrow">Personnel register</div><h2>Official Staff Roster</h2></div><span class="pill">Public register</span></div><p class="section-intro">This register displays approved character names, departmental appointments and public duty status. It is maintained in <code>data/roster.json</code> in the website repository.</p><input id="roster-search" class="search-box" type="search" placeholder="Search by name, rank or status…" aria-label="Search roster"><div class="roster-wrap" style="margin-top:18px"><table><thead><tr><th>Departmental Rank</th><th>Doctor</th><th>Duty Status</th></tr></thead><tbody id="roster-body"><tr><td colspan="3">Loading roster…</td></tr></tbody></table></div><div class="notice" style="margin-top:22px"><strong>Roster administration:</strong> Edit <code>data/roster.json</code> and commit the change to the GitHub repository. Use only public character information. Do not add private telephone numbers, personal addresses or disciplinary details.</div></main>
-<footer><div class="footer-inner"><div><strong>Wild Frontier Medical Department</strong><small>Official Department Portal · 1907 Edition</small></div><div class="footer-links"><a href="index.html" >Home</a><a href="roster.html" aria-current="page">Staff Roster</a><a href="handbook.html" >Handbook</a><a href="academy.html" >Training Academy</a><a href="library.html" >Medical Library</a><a href="recruitment.html" >Recruitment</a></div></div></footer><script src="assets/js/site.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="The public register of Wild Frontier Medical Department appointments.">
+  <title>Staff Roster | Wild Frontier Medical Department</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="masthead">
+      <div class="seal">✚<span>WFMD</span></div>
+      <div>
+        <div class="brand-kicker">Service · Skill · Duty</div>
+        <div class="brand-name">Wild Frontier Medical Department</div>
+        <div class="brand-sub">Official Department Portal · 1907 Edition</div>
+      </div>
+      <button class="mobile-toggle" aria-expanded="false">Menu</button>
+    </div>
+    <nav class="main-nav">
+      <a href="index.html">Home</a><a href="roster.html" aria-current="page">Staff Roster</a>
+      <a href="handbook.html">Handbook</a><a href="academy.html">Training Academy</a>
+      <a href="library.html">Medical Library</a><a href="recruitment.html">Recruitment</a>
+      <a id="roster-editor-nav" class="management-link" href="roster-editor.html" hidden>Roster Management</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <div class="eyebrow">Wild Frontier · 1907</div>
+    <h1>Staff Roster</h1>
+    <p>The public register of Wild Frontier Medical Department appointments.</p>
+  </div>
+</section>
+
+<main class="container">
+  <div class="section-heading">
+    <div><div class="eyebrow">Personnel register</div><h2>Official Staff Roster</h2></div>
+    <div class="roster-actions">
+      <span class="pill">Public register</span>
+      <a id="roster-login" class="button small-button" href="/api/auth/login" hidden>Sign in with Discord</a>
+    </div>
+  </div>
+  <p class="section-intro">Approved character names, in-character Telegram numbers, Discord names, activity and live duty status. Duty status is calculated from the member's current Discord roles.</p>
+  <input id="roster-search" class="search-box" type="search" placeholder="Search by name, rank, Discord or status…" aria-label="Search roster">
+  <div class="roster-wrap" style="margin-top:18px">
+    <table class="staff-table">
+      <thead>
+        <tr>
+          <th>Departmental Rank</th>
+          <th>Doctor</th>
+          <th>Telegram Number</th>
+          <th>Discord Name</th>
+          <th>Activity</th>
+          <th>Duty Status</th>
+        </tr>
+      </thead>
+      <tbody id="roster-body">
+        <tr><td colspan="6">Loading roster…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="notice" style="margin-top:22px">
+    <strong>Roster information:</strong> Activity is maintained by authorised department editors. Duty Status is automatic: a linked member is shown as <strong>On Duty</strong> when they hold the designated Discord <strong>ON DUTY</strong> role, and <strong>Off Duty</strong> when they do not. Telegram numbers on this public page should be in-character contact numbers only.
+  </div>
+  <p class="small-print">LOA dates show the final day of approved leave. The activity status returns to Active after that date has passed and the roster is next refreshed.</p>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div><strong>Wild Frontier Medical Department</strong><small>Official Department Portal · 1907 Edition</small></div>
+    <div class="footer-links">
+      <a href="index.html">Home</a><a href="roster.html" aria-current="page">Staff Roster</a>
+      <a href="handbook.html">Handbook</a><a href="academy.html">Training Academy</a>
+      <a href="library.html">Medical Library</a><a href="recruitment.html">Recruitment</a>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/roster.js"></script>
+</body>
+</html>

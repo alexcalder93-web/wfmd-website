@@ -1,36 +1,82 @@
 # Wild Frontier Medical Department Website
 
-Public, static website for the Wild Frontier Medical Department (1907 edition). The design uses forest green, parchment and antique gold with an Edwardian institutional style.
+Public website for the Wild Frontier Medical Department (1907 edition), styled as an Edwardian institution in forest green, parchment and antique gold.
 
-## Pages
+## Public pages
 
 - `index.html` — department homepage
-- `roster.html` — public staff register, loaded from `data/roster.json`
-- `handbook.html` — public summary of department procedures
-- `academy.html` — rank progression, training modules and assessment thresholds
+- `roster.html` — public staff roster
+- `handbook.html` — department handbook summary
+- `academy.html` — rank progression, training modules and assessments
 - `library.html` — medical reference index
 - `recruitment.html` — recruitment information
+- `roster-editor.html` — Discord-authenticated roster editor
 
-## Deploy with GitHub Pages
+## Roster fields and rules
 
-1. Open this repository's **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. The workflow in `.github/workflows/pages.yml` deploys the site from the `main` branch. Later commits to `main` trigger another deployment.
-4. Check the **Actions** tab for the deployment result and the published site URL.
+The public roster shows departmental rank, character name, in-character Telegram number, Discord name, activity and duty status.
 
-The expected address for the current repository name is:
-`https://alexcalder93-web.github.io/redm-medical-roster-bot/`
+Activity is selected by an authorised editor and must be one of:
 
-You may rename the repository to `wfmd-website` in **Settings → General** for a cleaner web address. The Pages URL will then follow the new repository name.
+- Active
+- Semi Active
+- Inactive
+- LOA
+- Suspended
 
-## Updating the public roster
+When LOA is selected, an end date is mandatory. The entered date is the final day of leave; after that date has passed, the next roster refresh automatically returns the entry to Active and clears the LOA date.
 
-Edit `data/roster.json` and commit the change to `main`. Use only approved public character names and in-character duty statuses.
+Duty status is not edited manually. For a linked Discord account, the website checks the member's current roles and shows **On Duty** when the configured ON DUTY role is present, otherwise **Off Duty**. A member without a linked Discord User ID cannot be checked and appears Off Duty. If Discord cannot be reached or the bot is not configured, the roster displays Unavailable rather than guessing.
 
-## Important limitations and safety
+The Discord Name column prefers the member's current server nickname, then Discord global display name, then username. The editor's Discord Name field is used as a fallback.
 
-- GitHub Pages is static hosting. It does not provide a secure admin login or an in-browser form that can write changes to the roster. Roster updates are made by editing the JSON file in GitHub.
-- This is a public website and repository. Do not publish patient records, prescriptions, private contact details, disciplinary information, passwords or confidential staff records.
-- Only Alex Mactavish is prefilled as Chief Doctor. Other positions are shown as vacant; confirm appointments and public duty statuses before publishing.
-- The handbook is a public summary, not a replacement for the approved full SOP. Verify Murphy's Doctor commands and keybinds against the live server configuration before publishing them as authoritative.
+## Important hosting distinction
+
+GitHub Pages only serves the static files. It does not execute the secure Discord authentication or API functions in the `functions/` folder.
+
+The public GitHub Pages copy can remain available as a static backup. To use Discord sign-in, the live interactive site must be deployed as a **Cloudflare Pages** project connected to this repository. Cloudflare Pages runs the Functions and connects them to D1.
+
+## Deploy the interactive site with Cloudflare Pages
+
+1. In Cloudflare, create a Pages project connected to the GitHub repository `alexcalder93-web/wfmd-website`, using the `main` branch.
+2. Choose no framework preset, leave the build command empty, and set the build output directory to `.` (the repository root).
+3. Create a Cloudflare D1 database, for example `wfmd-roster`.
+4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. This creates the roster, Discord sessions and audit log, and inserts the six current department positions.
+5. In the Pages project, open **Settings → Bindings** and add a D1 database binding with variable name **DB**, connected to the database you created.
+6. Add the environment variables below under **Settings → Variables and Secrets**. Set them for the Production environment.
+
+### Required Cloudflare variables
+
+| Variable | Purpose |
+|---|---|
+| `DISCORD_CLIENT_ID` | OAuth2 application client ID |
+| `DISCORD_CLIENT_SECRET` | OAuth2 application client secret — store as a secret |
+| `DISCORD_GUILD_ID` | ID of the WFMD Discord server |
+| `DISCORD_REDIRECT_URI` | Exact callback URL: `https://YOUR-PROJECT.pages.dev/api/auth/callback` |
+| `SITE_ORIGIN` | Site origin only, e.g. `https://YOUR-PROJECT.pages.dev` |
+| `DISCORD_BOT_TOKEN` | Discord bot token — store as a secret |
+| `ON_DUTY_ROLE_ID` | ID of the Discord ON DUTY role |
+| `ROSTER_EDITOR_ROLE_IDS` | Comma-separated role IDs allowed to add and edit roster entries |
+| `ROSTER_ADMIN_ROLE_IDS` | Optional comma-separated role IDs allowed to remove entries; if blank, editors can also remove |
+| `APP_TIMEZONE` | Use `Europe/London` for LOA date expiry |
+
+7. In the Discord Developer Portal, configure the OAuth2 redirect URL to exactly match `DISCORD_REDIRECT_URI`. The application needs the `identify` and `guilds.members.read` OAuth2 scopes.
+8. Add the application's bot user to the WFMD Discord server. The bot token is used server-side to look up the linked roster members' current role IDs; it is never sent to a visitor's browser.
+9. Redeploy the Cloudflare Pages project after setting the binding and environment variables. Use the Cloudflare Pages `pages.dev` address as the interactive website address.
+
+To copy Discord IDs, enable Developer Mode in Discord, then right-click the server, roles and members and choose **Copy ID**. Enter the ON DUTY role ID and the permitted editor/admin role IDs in Cloudflare. The website checks role IDs, not role names, so renaming a role will not break permission checks.
+
+## Updating the roster
+
+After Cloudflare is configured, authorised members sign in using **Roster Management → Sign in with Discord**. They can add, edit and remove entries depending on their roles. Changes are saved to D1 and appear on the public roster the next time it loads.
+
+Each roster entry should include the linked member's Discord User ID for live ON DUTY checks. To obtain it, enable Developer Mode in Discord and use **Copy User ID** on the member.
+
+## Security and privacy
+
+- Never put Discord client secrets, bot tokens or OAuth tokens in HTML, JavaScript, the public repository or the roster JSON.
+- OAuth access and refresh tokens are stored server-side in D1. Session cookies are HttpOnly, Secure and SameSite=Lax. Editing endpoints re-check the user's Discord membership and role IDs.
+- Telegram numbers on this public roster are intended to be in-character numbers only. Do not publish real telephone numbers, private contact details, patient records, prescriptions, disciplinary information or confidential staff records.
+- The initial roster seeds Alex Mactavish as Chief Doctor and the other five positions as Vacant. Update these in the roster editor once the interactive deployment is configured.
+- The public handbook is a summary, not a replacement for the approved full SOP. Verify Murphy's Doctor commands and keybinds against the live server configuration before treating them as authoritative.
 - All treatment and medication references are fictional game-system guidance for roleplay only, not real-world medical advice.

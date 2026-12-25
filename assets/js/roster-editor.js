@@ -1,0 +1,201 @@
+document.addEventListener("DOMContentLoaded", async () => {
+  const authPanel = document.getElementById("auth-panel");
+  const deniedPanel = document.getElementById("denied-panel");
+  const editorPanel = document.getElementById("editor-panel");
+  const authMessage = document.getElementById("auth-message");
+  const form = document.getElementById("roster-form");
+  const formMessage = document.getElementById("form-message");
+  const rowsBody = document.getElementById("editor-roster-body");
+  const activitySelect = document.getElementById("activity");
+  const loaGroup = document.getElementById("loa-date-group");
+  const loaDate = document.getElementById("loa-end-date");
+  let canDelete = false;
+  let entries = [];
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[character]));
+  }
+
+  async function requestJson(url, options) {
+    const response = await fetch(url, Object.assign({
+      credentials: "same-origin",
+      cache: "no-store"
+    }, options || {}));
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+    return data;
+  }
+
+  function message(target, text, isError) {
+    target.textContent = text || "";
+    target.classList.toggle("error", Boolean(isError));
+    target.classList.toggle("success", Boolean(text) && !isError);
+  }
+
+  function toggleLoaField() {
+    const selected = activitySelect.value === "LOA";
+    loaGroup.hidden = !selected;
+    loaDate.required = selected;
+    if (!selected) loaDate.value = "";
+  }
+
+  function resetForm() {
+    form.reset();
+    document.getElementById("record-id").value = "";
+    activitySelect.value = "Active";
+    document.getElementById("form-heading").textContent = "Add Doctor";
+    document.getElementById("save-record").textContent = "Save Roster Entry";
+    toggleLoaField();
+    message(formMessage, "", false);
+  }
+
+  function renderEntries() {
+    if (!entries.length) {
+      rowsBody.innerHTML = '<tr><td colspan="4">No roster entries have been added.</td></tr>';
+      return;
+    }
+
+    rowsBody.innerHTML = entries.map(person => {
+      const activity = person.activityLabel || person.activity;
+      const duty = person.dutyStatus || "Off Duty";
+      const actions = '<button class="text-action" type="button" data-edit="' + escapeHtml(person.id) + '">Edit</button>' +
+        (canDelete ? '<button class="text-action danger-text" type="button" data-delete="' + escapeHtml(person.id) + '">Remove</button>' : "");
+      return '<tr>' +
+        '<td><strong>' + escapeHtml(person.characterName) + '</strong><small>' + escapeHtml(person.rank) + '</small></td>' +
+        '<td>' + escapeHtml(activity) + '</td>' +
+        '<td>' + escapeHtml(duty) + '</td>' +
+        '<td class="action-cell">' + actions + '</td>' +
+        '</tr>';
+    }).join("");
+  }
+
+  async function loadEntries() {
+    entries = await requestJson("/api/roster");
+    renderEntries();
+  }
+
+  async function logout() {
+    try {
+      await requestJson("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.href = "roster.html";
+    }
+  }
+
+  document.getElementById("logout").addEventListener("click", logout);
+  document.getElementById("logout-denied").addEventListener("click", logout);
+  document.getElementById("add-record").addEventListener("click", () => {
+    resetForm();
+    document.getElementById("character-name").focus();
+  });
+  document.getElementById("cancel-edit").addEventListener("click", resetForm);
+  activitySelect.addEventListener("change", toggleLoaField);
+
+  rowsBody.addEventListener("click", async event => {
+    const editButton = event.target.closest("[data-edit]");
+    const deleteButton = event.target.closest("[data-delete]");
+
+    if (editButton) {
+      const person = entries.find(item => item.id === editButton.dataset.edit);
+      if (!person) return;
+      document.getElementById("record-id").value = person.id;
+      document.getElementById("character-name").value = person.characterName || "";
+      document.getElementById("rank").value = person.rank || "";
+      document.getElementById("telegram-number").value = person.telegramNumber || "";
+      document.getElementById("discord-name").value = person.discordName || "";
+      document.getElementById("discord-user-id").value = person.discordUserId || "";
+      activitySelect.value = person.activity || "Active";
+      loaDate.value = person.loaEndDate || "";
+      document.getElementById("form-heading").textContent = "Edit Doctor";
+      document.getElementById("save-record").textContent = "Update Roster Entry";
+      toggleLoaField();
+      message(formMessage, "Editing " + person.characterName + ".", false);
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    if (deleteButton) {
+      const person = entries.find(item => item.id === deleteButton.dataset.delete);
+      if (!person || !window.confirm("Remove " + person.characterName + " from the public roster?")) return;
+      try {
+        await requestJson("/api/roster", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "delete", id: person.id })
+        });
+        await loadEntries();
+        resetForm();
+        message(formMessage, "Roster entry removed.", false);
+      } catch (error) {
+        message(formMessage, error.message, true);
+      }
+    }
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    message(formMessage, "Saving roster entry…", false);
+
+    const record = {
+      id: document.getElementById("record-id").value || undefined,
+      characterName: document.getElementById("character-name").value.trim(),
+      rank: document.getElementById("rank").value,
+      telegramNumber: document.getElementById("telegram-number").value.trim(),
+      discordName: document.getElementById("discord-name").value.trim(),
+      discordUserId: document.getElementById("discord-user-id").value.trim(),
+      activity: activitySelect.value,
+      loaEndDate: activitySelect.value === "LOA" ? loaDate.value : ""
+    };
+
+    try {
+      await requestJson("/api/roster", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "save", record })
+      });
+      await loadEntries();
+      resetForm();
+      message(formMessage, "Roster entry saved successfully.", false);
+    } catch (error) {
+      message(formMessage, error.message, true);
+    }
+  });
+
+  try {
+    const account = await requestJson("/api/me");
+    if (!account.loggedIn) {
+      authPanel.hidden = false;
+      if (new URLSearchParams(window.location.search).has("auth")) {
+        const code = new URLSearchParams(window.location.search).get("auth");
+        const messages = {
+          "not-in-server": "Your Discord account must be a member of the WFMD Discord server.",
+          "state-error": "Discord sign-in expired. Please try again.",
+          "token-error": "Discord sign-in could not be completed. Please try again.",
+          "cancelled": "Discord sign-in was cancelled.",
+          "user-error": "Discord account details could not be retrieved."
+        };
+        authMessage.textContent = messages[code] || "";
+      }
+      return;
+    }
+
+    if (!account.canEdit) {
+      deniedPanel.hidden = false;
+      document.getElementById("signed-in-as").textContent = "Signed in as " + account.displayName + ".";
+      return;
+    }
+
+    canDelete = Boolean(account.canDelete);
+    authPanel.hidden = true;
+    deniedPanel.hidden = true;
+    editorPanel.hidden = false;
+    document.getElementById("editor-user").textContent =
+      "Signed in as " + account.displayName + (canDelete ? " · roster editor and administrator" : " · roster editor");
+    await loadEntries();
+    toggleLoaField();
+  } catch (error) {
+    authPanel.hidden = false;
+    authMessage.textContent = "The secure editor backend is not available on this host yet. Deploy this repository to Cloudflare Pages and complete the Discord and database configuration first.";
+  }
+});

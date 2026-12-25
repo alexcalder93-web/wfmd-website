@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Authorised WFMD staff roster management.">
+  <title>Roster Management | Wild Frontier Medical Department</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="masthead">
+      <div class="seal">✚<span>WFMD</span></div>
+      <div>
+        <div class="brand-kicker">Service · Skill · Duty</div>
+        <div class="brand-name">Wild Frontier Medical Department</div>
+        <div class="brand-sub">Official Department Portal · 1907 Edition</div>
+      </div>
+      <button class="mobile-toggle" aria-expanded="false">Menu</button>
+    </div>
+    <nav class="main-nav">
+      <a href="index.html">Home</a><a href="roster.html">Staff Roster</a>
+      <a href="handbook.html">Handbook</a><a href="academy.html">Training Academy</a>
+      <a href="library.html">Medical Library</a><a href="recruitment.html">Recruitment</a>
+      <a href="roster-editor.html" aria-current="page">Roster Management</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="page-hero-inner">
+    <div class="eyebrow">Authorised personnel only</div>
+    <h1>Roster Management</h1>
+    <p>Manage departmental appointments, activity and linked Discord accounts.</p>
+  </div>
+</section>
+
+<main class="container">
+  <section id="auth-panel" class="notice auth-panel">
+    <h2>Sign in to manage the roster</h2>
+    <p>Sign in with your Discord account. Editing controls are only available to members with an approved WFMD management role.</p>
+    <a class="button" href="/api/auth/login">Sign in with Discord</a>
+    <p id="auth-message" class="small-print" aria-live="polite"></p>
+  </section>
+
+  <section id="denied-panel" class="notice warning" hidden>
+    <h2>Roster editing is restricted</h2>
+    <p>You are signed in, but your Discord account does not have a role that permits roster editing.</p>
+    <p id="signed-in-as"></p>
+    <button id="logout-denied" class="button outline-button" type="button">Sign out</button>
+  </section>
+
+  <section id="editor-panel" hidden>
+    <div class="editor-toolbar">
+      <div>
+        <div class="eyebrow">Departmental administration</div>
+        <h2>Manage Staff Roster</h2>
+        <p id="editor-user" class="small-print"></p>
+      </div>
+      <button id="logout" class="button outline-button" type="button">Sign out</button>
+    </div>
+
+    <div class="notice">
+      <strong>Duty status is not manually editable.</strong> It is read from the linked Discord member's current <strong>ON DUTY</strong> role. Enter the member's Discord User ID to connect their roster entry to their Discord account.
+    </div>
+
+    <div class="editor-layout">
+      <section class="editor-card">
+        <div class="section-heading">
+          <div><div class="eyebrow">Roster entry</div><h2 id="form-heading">Add Doctor</h2></div>
+        </div>
+        <form id="roster-form">
+          <input id="record-id" type="hidden">
+          <div class="form-grid">
+            <label class="form-group">
+              <span>Character Name *</span>
+              <input id="character-name" required maxlength="80" placeholder="In-character name">
+            </label>
+            <label class="form-group">
+              <span>Departmental Rank *</span>
+              <select id="rank" required>
+                <option value="">Select rank</option>
+                <option>Medical Director</option>
+                <option>Chief Doctor</option>
+                <option>Senior Doctor</option>
+                <option>Doctor</option>
+                <option>Junior Doctor</option>
+                <option>Apprentice Doctor</option>
+              </select>
+            </label>
+            <label class="form-group">
+              <span>Telegram Number</span>
+              <input id="telegram-number" maxlength="50" placeholder="In-character number">
+            </label>
+            <label class="form-group">
+              <span>Discord Name</span>
+              <input id="discord-name" maxlength="80" placeholder="Optional display name">
+            </label>
+            <label class="form-group full-width">
+              <span>Discord User ID</span>
+              <input id="discord-user-id" inputmode="numeric" maxlength="20" placeholder="Right-click member → Copy User ID">
+              <small>Required for automatic ON DUTY role detection. Enable Developer Mode in Discord to copy a User ID.</small>
+            </label>
+            <label class="form-group">
+              <span>Activity *</span>
+              <select id="activity" required>
+                <option>Active</option>
+                <option>Semi Active</option>
+                <option>Inactive</option>
+                <option>LOA</option>
+                <option>Suspended</option>
+              </select>
+            </label>
+            <label id="loa-date-group" class="form-group" hidden>
+              <span>LOA End Date *</span>
+              <input id="loa-end-date" type="date">
+              <small>Enter the final day of leave. The activity returns to Active after this date has passed.</small>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button id="save-record" class="button" type="submit">Save Roster Entry</button>
+            <button id="cancel-edit" class="button outline-button" type="button">Clear Form</button>
+          </div>
+          <p id="form-message" class="form-message" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="editor-card">
+        <div class="section-heading">
+          <div><div class="eyebrow">Current appointments</div><h2>Roster Entries</h2></div>
+          <button id="add-record" class="button small-button" type="button">+ Add Entry</button>
+        </div>
+        <div class="roster-wrap">
+          <table class="editor-table">
+            <thead><tr><th>Doctor / Rank</th><th>Activity</th><th>Duty</th><th>Actions</th></tr></thead>
+            <tbody id="editor-roster-body"><tr><td colspan="4">Loading roster…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div><strong>Wild Frontier Medical Department</strong><small>Official Department Portal · 1907 Edition</small></div>
+    <div class="footer-links"><a href="index.html">Home</a><a href="roster.html">Staff Roster</a><a href="recruitment.html">Recruitment</a></div>
+  </div>
+</footer>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/roster-editor.js"></script>
+</body>
+</html>

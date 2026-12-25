@@ -1,32 +1,80 @@
 [
   {
+    "id": "medical-director",
     "rank": "Medical Director",
-    "name": "Vacant",
-    "status": "Vacant"
+    "characterName": "Vacant",
+    "telegramNumber": "",
+    "discordName": "",
+    "discordUserId": "",
+    "activity": "Inactive",
+    "activityLabel": "Inactive",
+    "loaEndDate": "",
+    "dutyStatus": "Vacant",
+    "sortOrder": 0
   },
   {
+    "id": "chief-doctor",
     "rank": "Chief Doctor",
-    "name": "Alex Mactavish",
-    "status": "Not listed"
+    "characterName": "Alex Mactavish",
+    "telegramNumber": "",
+    "discordName": "",
+    "discordUserId": "",
+    "activity": "Active",
+    "activityLabel": "Active",
+    "loaEndDate": "",
+    "dutyStatus": "Off Duty",
+    "sortOrder": 1
   },
   {
+    "id": "senior-doctor",
     "rank": "Senior Doctor",
-    "name": "Vacant",
-    "status": "Vacant"
+    "characterName": "Vacant",
+    "telegramNumber": "",
+    "discordName": "",
+    "discordUserId": "",
+    "activity": "Inactive",
+    "activityLabel": "Inactive",
+    "loaEndDate": "",
+    "dutyStatus": "Vacant",
+    "sortOrder": 2
   },
   {
+    "id": "doctor",
     "rank": "Doctor",
-    "name": "Vacant",
-    "status": "Vacant"
+    "characterName": "Vacant",
+    "telegramNumber": "",
+    "discordName": "",
+    "discordUserId": "",
+    "activity": "Inactive",
+    "activityLabel": "Inactive",
+    "loaEndDate": "",
+    "dutyStatus": "Vacant",
+    "sortOrder": 3
   },
   {
+    "id": "junior-doctor",
     "rank": "Junior Doctor",
-    "name": "Vacant",
-    "status": "Vacant"
+    "characterName": "Vacant",
+    "telegramNumber": "",
+    "discordName": "",
+    "discordUserId": "",
+    "activity": "Inactive",
+    "activityLabel": "Inactive",
+    "loaEndDate": "",
+    "dutyStatus": "Vacant",
+    "sortOrder": 4
   },
   {
+    "id": "apprentice-doctor",
     "rank": "Apprentice Doctor",
-    "name": "Vacant",
-    "status": "Vacant"
+    "characterName": "Vacant",
+    "telegramNumber": "",
+    "discordName": "",
+    "discordUserId": "",
+    "activity": "Inactive",
+    "activityLabel": "Inactive",
+    "loaEndDate": "",
+    "dutyStatus": "Vacant",
+    "sortOrder": 5
   }
 ]
