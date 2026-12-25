@@ -1,0 +1,32 @@
+[
+  {
+    "rank": "Medical Director",
+    "name": "Vacant",
+    "status": "Vacant"
+  },
+  {
+    "rank": "Chief Doctor",
+    "name": "Alex Mactavish",
+    "status": "Not listed"
+  },
+  {
+    "rank": "Senior Doctor",
+    "name": "Vacant",
+    "status": "Vacant"
+  },
+  {
+    "rank": "Doctor",
+    "name": "Vacant",
+    "status": "Vacant"
+  },
+  {
+    "rank": "Junior Doctor",
+    "name": "Vacant",
+    "status": "Vacant"
+  },
+  {
+    "rank": "Apprentice Doctor",
+    "name": "Vacant",
+    "status": "Vacant"
+  }
+]
