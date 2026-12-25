@@ -137,8 +137,8 @@ async function syncDutyAnnouncement(env, rosterEntry, member, now) {
     ).bind(rosterEntry.id).run();
   }
 
-  const characterName = String(rosterEntry.character_name || "WFMD Doctor").replace(/@/g, "@\\u200b");
-  const rank = String(rosterEntry.rank || "Medical Staff").replace(/@/g, "@\\u200b");
+  const characterName = String(rosterEntry.character_name || "WFMD Doctor");
+  const rank = String(rosterEntry.rank || "Medical Staff");
   const content =
     "🟢 **" + characterName + " — ON DUTY**\n" +
     rank + "\n" +
