@@ -1,37 +1,36 @@
-# WFMD GitHub Pages Website
+# Wild Frontier Medical Department Website
 
-Responsive static website for the Wild Frontier Medical Department, styled as an Edwardian institution in forest green, parchment and antique gold.
+Public, static website for the Wild Frontier Medical Department (1907 edition). The design uses forest green, parchment and antique gold with an Edwardian institutional style.
 
 ## Pages
-- `index.html` — Home
-- `roster.html` — Staff Roster
-- `handbook.html` — Department Handbook
-- `academy.html` — Medical Training Academy
-- `library.html` — Medical Library
-- `recruitment.html` — Recruitment
 
-## Publish for free with GitHub Pages
-1. Sign in to GitHub and create a **public** repository, e.g. `wfmd-website`.
-2. Upload the contents of this folder to the repository root (not the ZIP file).
-3. Open **Settings → Pages**.
-4. Under Build and deployment, select **Deploy from a branch**.
-5. Select branch `main` and folder `/ (root)`, then Save.
-6. Wait for deployment. GitHub displays the public website address in Settings → Pages.
+- `index.html` — department homepage
+- `roster.html` — public staff register, loaded from `data/roster.json`
+- `handbook.html` — public summary of department procedures
+- `academy.html` — rank progression, training modules and assessment thresholds
+- `library.html` — medical reference index
+- `recruitment.html` — recruitment information
 
-## Update the public roster
-Edit `data/roster.json` and commit the change. Example:
-```json
-[
-  {"rank":"Chief Doctor","name":"Alex Mactavish","status":"On Duty"},
-  {"rank":"Doctor","name":"Example Character","status":"Off Duty"}
-]
-```
-The roster page loads this file automatically. Use only approved public character names and duty statuses.
+## Deploy with GitHub Pages
+
+1. Open this repository's **Settings → Pages**.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+3. The workflow in `.github/workflows/pages.yml` deploys the site from the `main` branch. Later commits to `main` trigger another deployment.
+4. Check the **Actions** tab for the deployment result and the published site URL.
+
+The expected address for the current repository name is:
+`https://alexcalder93-web.github.io/redm-medical-roster-bot/`
+
+You may rename the repository to `wfmd-website` in **Settings → General** for a cleaner web address. The Pages URL will then follow the new repository name.
+
+## Updating the public roster
+
+Edit `data/roster.json` and commit the change to `main`. Use only approved public character names and in-character duty statuses.
 
 ## Important limitations and safety
-- GitHub Pages is static hosting. It does not provide a secure admin login or a form that writes changes to the roster. Roster updates require editing `data/roster.json` in GitHub.
-- The site and repository are public. Do not publish patient records, prescriptions, private contact details, disciplinary information, passwords or confidential staff records.
-- Only Alex Mactavish is prefilled; other ranks are marked vacant. Confirm all names and statuses before publishing.
-- The handbook is a public summary, not a replacement for the approved full SOP. Add the complete approved document before treating this site as the definitive operational manual.
-- Verify Murphy's Doctor commands and keybinds against the live server configuration before publishing them as authoritative.
+
+- GitHub Pages is static hosting. It does not provide a secure admin login or an in-browser form that can write changes to the roster. Roster updates are made by editing the JSON file in GitHub.
+- This is a public website and repository. Do not publish patient records, prescriptions, private contact details, disciplinary information, passwords or confidential staff records.
+- Only Alex Mactavish is prefilled as Chief Doctor. Other positions are shown as vacant; confirm appointments and public duty statuses before publishing.
+- The handbook is a public summary, not a replacement for the approved full SOP. Verify Murphy's Doctor commands and keybinds against the live server configuration before publishing them as authoritative.
 - All treatment and medication references are fictional game-system guidance for roleplay only, not real-world medical advice.
