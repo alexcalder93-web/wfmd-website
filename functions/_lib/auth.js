@@ -25,39 +25,55 @@ async function refreshAccessToken(session, env) {
   return token.access_token;
 }
 
-export async function currentUser(request, env) {
-  if (!env.DB) return null;
+export async function currentUser(request, env, diagnostic = false) {
+  const fail = reason => diagnostic ? { authError: reason } : null;
+
+  if (!env.DB) return fail("missing_database_binding");
+
   const sid = readCookie(request, "wfmd_session");
-  if (!sid) return null;
+  if (!sid) return fail("session_cookie_not_received");
 
   const sessionHash = await sha256Hex(sid);
   const session = await env.DB.prepare(
     "SELECT * FROM discord_sessions WHERE session_hash = ? AND expires_at > ?"
   ).bind(sessionHash, Math.floor(Date.now() / 1000)).first();
 
-  if (!session) return null;
+  if (!session) return fail("session_not_found_in_database");
 
   let accessToken = session.access_token;
   if (Number(session.token_expires_at) <= Math.floor(Date.now() / 1000) + 90) {
     accessToken = await refreshAccessToken(session, env);
     if (!accessToken) {
       await env.DB.prepare("DELETE FROM discord_sessions WHERE session_hash = ?").bind(sessionHash).run();
-      return null;
+      return fail("discord_token_refresh_failed");
     }
   }
 
-  const profileResponse = await fetch(DISCORD_API + "/users/@me", {
-    headers: { authorization: "Bearer " + accessToken }
-  });
-  if (!profileResponse.ok) return null;
+  let profileResponse;
+  try {
+    profileResponse = await fetch(DISCORD_API + "/users/@me", {
+      headers: { authorization: "Bearer " + accessToken }
+    });
+  } catch {
+    return fail("discord_api_unreachable");
+  }
+  if (!profileResponse.ok) return fail("discord_profile_rejected_token");
+
   const profile = await profileResponse.json();
 
-  if (!env.DISCORD_GUILD_ID) return null;
-  const memberResponse = await fetch(
-    DISCORD_API + "/users/@me/guilds/" + encodeURIComponent(env.DISCORD_GUILD_ID) + "/member",
-    { headers: { authorization: "Bearer " + accessToken } }
-  );
-  if (!memberResponse.ok) return null;
+  if (!env.DISCORD_GUILD_ID) return fail("missing_discord_guild_id");
+
+  let memberResponse;
+  try {
+    memberResponse = await fetch(
+      DISCORD_API + "/users/@me/guilds/" + encodeURIComponent(env.DISCORD_GUILD_ID) + "/member",
+      { headers: { authorization: "Bearer " + accessToken } }
+    );
+  } catch {
+    return fail("discord_api_unreachable");
+  }
+  if (!memberResponse.ok) return fail(memberResponse.status === 404 ? "discord_guild_membership_not_found" : "discord_member_lookup_failed");
+
   const member = await memberResponse.json();
   const roleIds = Array.isArray(member.roles) ? member.roles : [];
 

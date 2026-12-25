@@ -2,14 +2,21 @@ import { currentUser } from "../_lib/auth.js";
 import { json } from "../_lib/security.js";
 
 export async function onRequestGet({ request, env }) {
-  const user = await currentUser(request, env);
-  if (!user) return json({ loggedIn: false, canEdit: false, canDelete: false });
-  return json({
-    loggedIn: true,
-    canEdit: user.canEdit,
-    canDelete: user.canDelete,
-    discordUserId: user.discordUserId,
-    username: user.username,
-    displayName: user.displayName
-  });
+  try {
+    const user = await currentUser(request, env, true);
+    if (user && user.authError) {
+      return json({ loggedIn: false, canEdit: false, canDelete: false, authError: user.authError });
+    }
+    if (!user) return json({ loggedIn: false, canEdit: false, canDelete: false, authError: "session_not_restored" });
+    return json({
+      loggedIn: true,
+      canEdit: user.canEdit,
+      canDelete: user.canDelete,
+      discordUserId: user.discordUserId,
+      username: user.username,
+      displayName: user.displayName
+    });
+  } catch {
+    return json({ loggedIn: false, canEdit: false, canDelete: false, authError: "session_check_failed" }, 500);
+  }
 }
