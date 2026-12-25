@@ -59,18 +59,22 @@
   </section>
 
   <section class="manual-section" id="duty"><div class="manual-kicker">Chapter III · Operations</div><h2>3. Duty, availability and dispatch</h2>
-    <h3>Beginning a duty period</h3>
-    <ol><li>Use the approved department duty process and make sure your character is correctly represented as available.</li><li>Check departmental communications for current instructions, staffing notices and active incidents.</li><li>Ensure required in-game medical equipment is available and that you understand the limits of your current rank.</li><li>Use the designated WFMD communications channel for operational messages. Keep non-urgent conversation out of emergency traffic.</li></ol>
-    <h3>Receiving a call</h3>
-    <ul><li>Acknowledge the call and confirm the location, reported incident and any immediate hazards.</li><li>Do not claim to be responding if you cannot attend. Give a clear availability update so another practitioner can take the call.</li><li>Where several doctors are available, coordinate who is attending and who remains available for further calls.</li><li>Ask for clarification when the location is uncertain. Do not guess a location or claim arrival before reaching the scene.</li></ul>
-    <h3>When unavailable</h3>
-    <p>Update your duty status through the approved process before leaving service. A member should not retain an active duty status while knowingly unavailable for calls. Breaks, leave of absence and suspensions must follow the department's roster and management procedures.</p>
-  </section>
+<h3>Going on duty at the dispensary</h3>
+<ol><li>Attend the relevant dispensary and locate its board or archive point.</li><li>Use the contextual <strong>Go on duty</strong> action. The default native prompt is R; if <code>murphy_interact</code> is installed, the action may appear in its menu.</li><li>Check department communications, active calls and staff instructions.</li><li>Ensure your character is recognised as a doctor by the script and you have the required inventory items.</li><li>When ending duty, return to the point and use <strong>Go off duty</strong>. Do not remain marked available when you cannot respond.</li></ol>
+<p>The default dispensary archive point also has a Collect Pay action (G). Pay and duty rules may be changed in the server configuration. On servers that gate services by duty, only doctors on duty receive help calls, open the call board or use the command-based stretcher.</p>
+<h3>Receiving and accepting help calls</h3>
+<ul><li>In the default sequential system, the closest eligible doctor is asked first. Press E to accept or Q to decline within the displayed response period.</li><li>When a call is accepted, the caller is told who is responding and a search area is shown on the map. The patient may be somewhere inside the search area rather than at its centre.</li><li>Use <code>/calls</code> to view active help calls, take an available call, give up a call or close it when the patient is handled.</li><li>If you cannot attend, decline or give up the call promptly so another doctor can respond.</li><li>A call may close automatically when the patient leaves, wakes from the coma that triggered it or reaches the configured timeout.</li></ul>
+<h3>Availability and communication</h3>
+<p>Use the WFMD communications channel for operational updates. State whether you are responding, unavailable or requesting another doctor. Do not claim to be en route if you cannot attend, and do not guess a location or report arrival before reaching the scene. Breaks, leave of absence and suspensions must follow the roster and management procedures.</p>
+<p>Default commands and keys are listed in the <a href="#script-controls">Murphy’s Doctor quick reference</a>. The live server may change duty gating, prompts and call behaviour.</p>
+</section>
 
-  <section class="manual-section" id="scene"><div class="manual-kicker">Chapter IV · Scene procedure</div><h2>4. Arrival, scene safety and patient control</h2>
-    <ol><li><strong>Approach carefully.</strong> Observe the area and identify obvious threats, hazards, crowds or ongoing conflict before beginning treatment roleplay.</li><li><strong>Coordinate.</strong> Where law enforcement, fire personnel or other services are present, establish who is controlling the scene and where medical personnel should work.</li><li><strong>Identify patients.</strong> Establish how many people require attention and who appears to need the most urgent assessment.</li><li><strong>Introduce yourself.</strong> State your name and department, explain your immediate intention and request consent where the patient can respond.</li><li><strong>Preserve the scene.</strong> Do not move a patient unnecessarily or interfere with another department's roleplay. Move only when the scene or agreed server mechanics require it.</li><li><strong>Communicate changes.</strong> Tell colleagues when another patient is found, when transport is required or when the scene becomes unsafe.</li></ol>
-    <p>Medical personnel are not law enforcement. Do not investigate, search, detain or question a patient as an officer would. Provide relevant medical observations to the appropriate service only where permitted by server rules and the patient's circumstances.</p>
-  </section>
+  <section class="manual-section" id="scene"><div class="manual-kicker">Chapter IV · Scene procedure</div><h2>4. Arrival, patient handling and transport</h2>
+<ol><li><strong>Approach carefully.</strong> Identify hazards, crowds, ongoing conflict and whether the area is safe enough for medical personnel.</li><li><strong>Coordinate.</strong> Where law enforcement, fire personnel or other services are present, establish who is controlling the scene and where medical personnel should work.</li><li><strong>Identify patients.</strong> Establish how many people need attention and coordinate who is assessing each patient.</li><li><strong>Introduce yourself.</strong> State your name and department, explain your immediate intention and request consent where the patient can respond.</li><li><strong>Preserve the scene.</strong> Do not move a patient unnecessarily or interfere with another department's roleplay. Move only when required by the scene or agreed mechanics.</li><li><strong>Communicate changes.</strong> Tell colleagues when another patient is found, transport is required or the scene becomes unsafe.</li></ol>
+<h3>Carrying and stretcher transport</h3>
+<ul><li>Use the contextual transport interaction beside the patient. The default doctor-group key is H, with the exact prompts depending on the installation.</li><li>A patient in a coma can be picked up immediately in the default system. A conscious patient is asked and may accept or refuse.</li><li>To use a stretcher, unfold the <code>stretcher</code> item or use <code>/stretcher</code> where enabled. Place the patient on it, lift and pull it, then coordinate a second doctor at the foot end if available.</li><li>The script can load a stretcher and patient into supported wagons with an open rear. Confirm the wagon supports the interaction before attempting transport.</li><li>At the dispensary, move the patient to a free bed and complete the handover. Do not leave a patient unattended without communicating the plan.</li></ul>
+<p>Medical personnel are not law enforcement. Do not investigate, search, detain or question a patient as an officer would. Share relevant medical observations only where permitted by server rules and the patient's circumstances.</p>
+</section>
 
   <section class="manual-section" id="equipment"><div class="manual-kicker">Chapter V · Murphy’s Doctor equipment</div><h2>5. Medical equipment, items and supplies</h2>
 <p>The script uses inventory items and doctor-only interactions. The following are documented defaults for Murphy’s Doctor 1.0.1; the live server may rename, remove or alter them.</p>
@@ -112,6 +116,13 @@
 <tr><td>Symptoms</td><td>Injuries, bleeding, cold, heat, poison, fever and withdrawal indicators.</td><td>Record only what the script shows.</td></tr>
 <tr><td>Prescriptions</td><td>Medication and dose lines or free-text advice.</td><td>Use one line per condition and confirm stock.</td></tr></tbody></table></div>
 <div class="manual-callout"><strong>Signing is final.</strong> Each medication line normally consumes one matching item. If stock is missing, signing may be refused and prescription lines cleared. Incorrect medicines or doses can cause harmful in-game effects. Check every line before signing.</div>
+<h3>Injections before signature</h3>
+<p>In the default script, morphine, antivenin and the vaccines are injected before the treatment form is signed. The syringe minigame is performed on the patient's arm:</p>
+<ol><li>Find the vein and position the needle over it.</li><li>Hold to insert the needle, then release as soon as blood appears in the hub. Going too deep passes through the vein.</li><li>Hold and slide slowly along the syringe to push the plunger. Moving too quickly lowers the quality.</li></ol>
+<p>Below 50% quality, the injection fails: the dose is consumed but provides no effect, healing or immunity. Instructors should demonstrate the minigame before asking a trainee to perform it.</p>
+<h3>Billing and payment</h3>
+<p>Where billing is enabled, enter the amount and reason on the Home tab before signing. The default guide permits invoices from $0.50 to $250, requires the patient to be within five metres and limits each patient to five unpaid invoices. These values are configurable and must be checked against the WFMD price list and live server rules.</p>
+<p>In the default pay-before-care mode, treatment may wait until the patient pays; a patient in a coma is never blocked from receiving care. Some configurations allow pay later, in which case treatment proceeds and the patient can pay through <code>/invoices</code>. Never withhold emergency roleplay from an unconscious patient because of an unpaid bill.</p>
 <p>After signing, the script applies configured effects, notifies the patient and sends the report to dispensary archives. Signing a treatment form on a patient in a coma also wakes them. Exact medication effects and doses are controlled by the live server configuration.</p>
 <p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/doctor-guide" target="_blank" rel="noopener">Official Murphy’s Doctor step-by-step Doctor Guide</a> · <a href="https://docs.murphy-workshop.com/murphy-s-doctor/configuration/treatment-medications-and-grimoire" target="_blank" rel="noopener">Treatment, medications and grimoire configuration</a>.</p>
 </section>
@@ -157,10 +168,11 @@
     <ul><li>Keep the patient informed of the roleplay plan.</li><li>Use only the medicine or treatment listed for the identified in-game condition.</li><li>Do not guess a medicine, item effect or dose.</li><li>Where the condition is not identifiable, seek senior guidance rather than prescribing at random.</li><li>Record the condition, treatment and any follow-up requirement.</li></ul>
   </section>
 
-  <section class="manual-section" id="infection"><div class="manual-kicker">Chapter XVI · Conditions</div><h2>16. Infection and gangrene</h2>
-    <p>Only record infection or gangrene when it is supported by the server's condition system or established roleplay. Explain the finding to the patient and identify the configured treatment pathway.</p>
-    <ul><li>Check whether the original injury remains unresolved.</li><li>Use the treatment options provided for the condition by the active medical system.</li><li>Escalate cases that require advanced treatment or an authorised surgical decision.</li><li>Do not invent a contagious status or force restrictions on another character unless server rules establish them.</li><li>Record the condition, actions taken and the need for any later review.</li></ul>
-  </section>
+  <section class="manual-section" id="infection"><div class="manual-kicker">Chapter XVI · Infection control</div><h2>16. Infection, sepsis and contagion</h2>
+<p>Murphy’s Doctor includes sepsis and tetanus as conditions that can follow untreated open wounds in the default configuration. The official guide warns that cuts and bullet wounds left open for around ten minutes can progress to sepsis or tetanus.</p>
+<ul><li>Treat open cut and bullet wounds promptly through the correct prescription or eligible operation.</li><li>Each surgical slip has an infection risk in the default operation system. A sterile kit reduces this risk.</li><li>The default contagious diseases include cholera, influenza, pneumonia, tuberculosis, typhoid, smallpox and dysentery.</li><li>Contagious spread is proximity-based in the default system. A mask or bandana over the doctor's face reduces infection risk while examining an affected patient.</li><li>Vaccines can provide immunity for a configured period. The default guide describes 30 days of immunity for the Jenner and cholera vaccines.</li><li>Follow any epidemic notices or infection-control instructions issued by WFMD leadership.</li></ul>
+<p>Do not invent additional contagion rules or diagnose gangrene unless the live server configuration or an approved department update explicitly supports it.</p>
+</section>
 
   <section class="manual-section" id="poisoning"><div class="manual-kicker">Chapter XVII · Conditions</div><h2>17. Poisoning and overdose</h2>
     <p>Establish what the patient reports, what is known about the incident and whether the server system identifies a poisoning or overdose condition. Do not speculate about a substance or fabricate an antidote.</p>
@@ -193,17 +205,44 @@
   </section>
 
   <section class="manual-section" id="pain"><div class="manual-kicker">Chapter XXII · Medication control</div><h2>22. Medication, doses and pain management</h2>
-<p>Medicines in Murphy’s Doctor are fictional inventory items. The grimoire defines their indications and the live treatment configuration determines the actual effects. The following are default examples, not guaranteed server settings.</p>
-<div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Condition</th><th>Default guide examples</th></tr></thead><tbody>
-<tr><td>Bruise / blunt trauma</td><td>Aspirin 300 mg for bruise; codeine 15 mg or laudanum 25 drops for blunt trauma.</td></tr>
-<tr><td>Cut / bullet wound / fracture</td><td>Suture needle for cut; morphine 10 mg for bullet wound or fracture. Eligible moderate and severe wounds may be operated on.</td></tr>
-<tr><td>Burns</td><td>Morphine, laudanum, chamomile balm or healing balm, according to the default grimoire entry.</td></tr>
-<tr><td>Poison</td><td>Depending on the condition: antivenin, charcoal, quinine or emetic.</td></tr>
-<tr><td>Cold / heat</td><td>Hypothermia is treated by warming; heat and fever conditions use the matching grimoire entry and cooling steps.</td></tr>
+<p>Medicines in Murphy’s Doctor are fictional inventory items. The grimoire defines their indications and the live treatment configuration determines the actual effects. The following examples are copied from the public default Doctor Guide for version 1.0.1. Your server may have changed the medicine list, quantities, effects or doses; always check the in-script grimoire and current server reference first.</p>
+<h3>Default injury reference</h3><div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Injury</th><th>Default first choice</th><th>Default alternatives</th><th>Surgery</th></tr></thead><tbody>
+<tr><td>Bruise</td><td>Aspirin 300 mg</td><td>Codeine 15 mg</td><td>No</td></tr>
+<tr><td>Blunt trauma</td><td>Codeine 15 mg</td><td>Laudanum 25 drops</td><td>No</td></tr>
+<tr><td>Cut wound</td><td>Suture needle (Suture)</td><td>Morphine 10 mg, codeine 15 mg, healing balm</td><td>Moderate / severe</td></tr>
+<tr><td>Bullet wound</td><td>Morphine 10 mg</td><td>Laudanum 25 drops, suture needle</td><td>Moderate / severe</td></tr>
+<tr><td>Fracture</td><td>Morphine 10 mg</td><td>Laudanum 25 drops</td><td>Moderate / severe</td></tr>
+<tr><td>Burn</td><td>Morphine 10 mg</td><td>Laudanum, chamomile balm, healing balm</td><td>No</td></tr>
+<tr><td>Bleeding</td><td>Treat the wound that is bleeding</td><td>Not a separate medicine condition</td><td>Depends on wound</td></tr>
 </tbody></table></div>
-<p>The official guide warns that a weak dose may consume an item without healing; a correct dose works as intended; an overdose may treat but also make the patient ill. Wrong medicines may have no effect or cause adverse effects, including coma in some cases.</p>
-<ul><li>Use the grimoire's current entry and server-configured dose.</li><li>Never guess, experiment or combine medicines on a patient.</li><li>One prescription line treats one condition; separate injuries and diseases require separate lines.</li><li>Check inventory before signing because each medicine line normally consumes one matching item.</li><li>Ask a Senior Doctor or above when the diagnosis or dose is unclear.</li></ul>
-<p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/doctor-guide" target="_blank" rel="noopener">Official Doctor Guide — prescriptions, doses and mistakes</a>.</p>
+<h3>Default conditions and diseases</h3><div class="manual-table-wrap"><table class="manual-table"><thead><tr><th>Condition</th><th>Default treatment examples</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Poisoned</td><td>Antivenin 1 ampoule, charcoal 10 g, quinine 500 mg or an emetic</td><td>Confirm the poison and symptoms.</td></tr>
+<tr><td>Hyperthermia / fever</td><td>Quinine 500 mg or aspirin 300 mg; cool the patient</td><td>Check temperature and context.</td></tr>
+<tr><td>Hypothermia</td><td>No medicine</td><td>Warm the patient with fire, shelter, warm clothes or a bed.</td></tr>
+<tr><td>Alcohol withdrawal</td><td>Laudanum</td><td>Use only for the matching condition.</td></tr>
+<tr><td>Opiate withdrawal</td><td>Codeine</td><td>Use only for the matching condition.</td></tr>
+<tr><td>Influenza</td><td>Aspirin 300 mg or laudanum 20 drops</td><td>Contagious.</td></tr>
+<tr><td>Pneumonia</td><td>Digitalin 0.1 mg, laudanum 20 drops or camphor</td><td>Contagious; 0.2 mg digitalin is too much in the default guide.</td></tr>
+<tr><td>Tuberculosis</td><td>Creosote solution 0.3 ml or codeine 15 mg</td><td>Contagious.</td></tr>
+<tr><td>Cholera</td><td>Laudanum 20 drops or cholera vaccine</td><td>Contagious and critical.</td></tr>
+<tr><td>Dysentery</td><td>Laudanum 20 drops, emetic or charcoal 10 g</td><td>Contagious.</td></tr>
+<tr><td>Typhoid fever</td><td>Laudanum 20 drops or aspirin 300 mg</td><td>Contagious.</td></tr>
+<tr><td>Yellow fever</td><td>Quinine 600 mg or laudanum 20 drops</td><td>Critical.</td></tr>
+<tr><td>Malaria</td><td>Quinine 600 mg or laudanum 20 drops</td><td>Compare grimoire differential.</td></tr>
+<tr><td>Smallpox</td><td>Jenner vaccine, laudanum 20 drops or chamomile balm</td><td>Contagious and critical.</td></tr>
+<tr><td>Sepsis</td><td>Morphine 10 mg or healing balm</td><td>Critical.</td></tr>
+<tr><td>Tetanus</td><td>Laudanum 25 drops or morphine 10 mg</td><td>Critical.</td></tr>
+<tr><td>Rabies</td><td>Morphine 15 mg or laudanum 30 drops</td><td>Critical.</td></tr>
+<tr><td>Snakebite</td><td>Antivenin 1 ampoule or morphine 10 mg</td><td>Critical.</td></tr>
+<tr><td>Syphilis</td><td>Calomel 2 pills or chamomile balm 10 g</td><td>Use grimoire confirmation.</td></tr>
+<tr><td>Alcohol poisoning</td><td>Charcoal 5 g</td><td>Never laudanum in the default guide; passes alone after 15 minutes.</td></tr>
+<tr><td>Scurvy / dehydration</td><td>No medicine</td><td>Food and water; follow server staff guidance.</td></tr>
+<tr><td>Cirrhosis</td><td>No cure listed</td><td>Default guide describes abstinence.</td></tr>
+</tbody></table></div>
+<h3>Weak doses, correct doses and mistakes</h3>
+<p>The official default guide warns that a weak dose usually heals nothing but still consumes the item; a correct dose works fully; and an overdose may still treat but makes the patient ill. A wrong medicine may do nothing or cause nausea, intoxication, poisoning or coma. A vaccine grants the configured immunity period. The correct order of magnitude matters, and the exact full dose table should be checked in the in-script grimoire or live medical reference.</p>
+<ul><li>Never guess, experiment or combine medicines on a patient.</li><li>One prescription line treats one injury or disease; separate conditions normally require separate lines.</li><li>Check inventory before signing because each medication line normally consumes one matching item.</li><li>Ask a Senior Doctor or above when the diagnosis or dose is unclear.</li></ul>
+<p><a href="https://docs.murphy-workshop.com/murphy-s-doctor/guides/doctor-guide" target="_blank" rel="noopener">Official Doctor Guide — prescriptions, doses and mistakes</a> · <a href="https://docs.murphy-workshop.com/murphy-s-doctor/configuration/treatment-medications-and-grimoire" target="_blank" rel="noopener">Treatment and medication configuration</a>.</p>
 </section>
 
   <section class="manual-section" id="aftercare"><div class="manual-kicker">Chapter XXIII · Recovery</div><h2>23. Recovery, dispensary beds and discharge</h2>
