@@ -18,6 +18,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     }[character]));
   }
 
+  function formatDutySessions(value) {
+    if (value === null || value === undefined) return "Not tracked";
+    const count = Number(value) || 0;
+    return count + " / 3";
+  }
+
   function formatLastOnDuty(value) {
     if (!value) return "Not recorded";
     const date = new Date(value);
@@ -64,7 +70,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderEntries() {
     if (!entries.length) {
-      rowsBody.innerHTML = '<tr><td colspan="5">No roster entries have been added.</td></tr>';
+      rowsBody.innerHTML = '<tr><td colspan="6">No roster entries have been added.</td></tr>';
       return;
     }
 
@@ -78,6 +84,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         '<td>' + escapeHtml(activity) + '</td>' +
         '<td>' + escapeHtml(duty) + '</td>' +
         '<td class="last-duty-cell">' + escapeHtml(formatLastOnDuty(person.lastOnDutyAt)) + '</td>' +
+        '<td class="session-count-cell">' + escapeHtml(formatDutySessions(person.dutySessionsLast7Days)) + '</td>' +
         '<td class="action-cell">' + actions + '</td>' +
         '</tr>';
     }).join("");
