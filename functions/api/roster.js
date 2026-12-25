@@ -11,6 +11,64 @@ const RANKS = [
   "Apprentice Doctor"
 ];
 const ACTIVITIES = ["Active", "Semi Active", "Inactive", "LOA", "Suspended"];
+const FOUR_DAYS_SECONDS = 4 * 24 * 60 * 60;
+const SEVEN_DAYS_SECONDS = 7 * 24 * 60 * 60;
+
+async function hasLastOnDutyColumn(db) {
+  try {
+    await db.prepare("SELECT last_on_duty_at FROM roster LIMIT 1").first();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function applyDutyHistory(db, row, duty, nowSeconds, trackingReady) {
+  let lastOnDutyAt = Number(row.last_on_duty_at) || 0;
+  const observedOnDutyAt = Number(duty.lastOnDutyAt) || 0;
+
+  if (trackingReady && observedOnDutyAt > lastOnDutyAt) {
+    await db.prepare(
+      "UPDATE roster SET last_on_duty_at = ? WHERE id = ? AND (last_on_duty_at IS NULL OR last_on_duty_at < ?)"
+    ).bind(observedOnDutyAt, row.id, observedOnDutyAt).run();
+    lastOnDutyAt = observedOnDutyAt;
+    row.last_on_duty_at = observedOnDutyAt;
+  }
+
+  if (row.character_name === "Vacant" || row.activity === "LOA" || row.activity === "Suspended") {
+    return;
+  }
+
+  let nextActivity = row.activity;
+  if (duty.confirmedOnDuty) {
+    nextActivity = "Active";
+  } else if (lastOnDutyAt > 0) {
+    const elapsedSeconds = Math.max(0, nowSeconds - lastOnDutyAt);
+    if (elapsedSeconds >= SEVEN_DAYS_SECONDS) {
+      nextActivity = "Inactive";
+    } else if (elapsedSeconds > FOUR_DAYS_SECONDS) {
+      nextActivity = "Semi Active";
+    } else {
+      nextActivity = "Active";
+    }
+  }
+
+  if (nextActivity !== row.activity) {
+    const previousActivity = row.activity;
+    await db.prepare(
+      "UPDATE roster SET activity = ?, updated_at = ? WHERE id = ?"
+    ).bind(nextActivity, new Date().toISOString(), row.id).run();
+
+    await writeAudit(db, null, "Automatic activity status update", row.id, row.character_name, {
+      previousActivity,
+      newActivity: nextActivity,
+      lastOnDutyAt: lastOnDutyAt ? new Date(lastOnDutyAt * 1000).toISOString() : null,
+      daysSinceLastOnDuty: lastOnDutyAt ? Number(((nowSeconds - lastOnDutyAt) / 86400).toFixed(2)) : null
+    });
+
+    row.activity = nextActivity;
+  }
+}
 
 async function expireLeave(db, env) {
   const today = localDate(env);
@@ -44,6 +102,9 @@ function toPublicRecord(row, duty, includeDiscordUserId = false) {
     activityLabel,
     loaEndDate: row.loa_end_date || "",
     dutyStatus: duty.dutyStatus,
+    lastOnDutyAt: row.last_on_duty_at
+      ? new Date(Number(row.last_on_duty_at) * 1000).toISOString()
+      : "",
     sortOrder: row.sort_order
   };
   if (includeDiscordUserId) record.discordUserId = row.discord_user_id || "";
@@ -60,10 +121,18 @@ export async function onRequestGet({ request, env }) {
     ).all();
     const rows = result.results || [];
     const detailed = [];
+    const trackingReady = await hasLastOnDutyColumn(env.DB);
+    const nowSeconds = Math.floor(Date.now() / 1000);
+
     for (let index = 0; index < rows.length; index += 4) {
       const batch = rows.slice(index, index + 4);
       const details = await Promise.all(batch.map(row => dutyDetails(row, env, env.DB)));
-      batch.forEach((row, position) => detailed.push(toPublicRecord(row, details[position], Boolean(viewer && viewer.canEdit))));
+      for (let position = 0; position < batch.length; position += 1) {
+        const row = batch[position];
+        const duty = details[position];
+        await applyDutyHistory(env.DB, row, duty, nowSeconds, trackingReady);
+        detailed.push(toPublicRecord(row, duty, Boolean(viewer && viewer.canEdit)));
+      }
     }
     return json(detailed);
   } catch (error) {
@@ -124,19 +193,32 @@ export async function onRequestPost({ request, env }) {
     if (loaEndDate < today) return json({ error: "LOA end date cannot be in the past." }, 400);
   }
 
-  const prior = await env.DB.prepare("SELECT sort_order, character_name FROM roster WHERE id = ?").bind(id).first();
+  const trackingReady = await hasLastOnDutyColumn(env.DB);
+  const prior = await env.DB.prepare(
+    "SELECT sort_order, character_name, discord_user_id FROM roster WHERE id = ?"
+  ).bind(id).first();
   let sortOrder = prior ? Number(prior.sort_order) : null;
   if (sortOrder === null) {
     const maximum = await env.DB.prepare("SELECT COALESCE(MAX(sort_order), -1) AS maximum FROM roster").first();
     sortOrder = Number(maximum.maximum) + 1;
   }
   const finalLoaDate = activity === "LOA" ? loaEndDate : null;
-  await env.DB.prepare(
-    "INSERT INTO roster (id, rank, character_name, telegram_number, discord_name, discord_user_id, activity, loa_end_date, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET rank = excluded.rank, character_name = excluded.character_name, telegram_number = excluded.telegram_number, discord_name = excluded.discord_name, discord_user_id = excluded.discord_user_id, activity = excluded.activity, loa_end_date = excluded.loa_end_date, updated_at = excluded.updated_at"
-  ).bind(
-    id, rank, characterName, telegramNumber, discordName, discordUserId, activity,
-    finalLoaDate, sortOrder, new Date().toISOString()
-  ).run();
+  const updatedAt = new Date().toISOString();
+  if (trackingReady) {
+    await env.DB.prepare(
+      "INSERT INTO roster (id, rank, character_name, telegram_number, discord_name, discord_user_id, activity, loa_end_date, sort_order, updated_at, last_on_duty_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL) ON CONFLICT(id) DO UPDATE SET rank = excluded.rank, character_name = excluded.character_name, telegram_number = excluded.telegram_number, discord_name = excluded.discord_name, discord_user_id = excluded.discord_user_id, activity = excluded.activity, loa_end_date = excluded.loa_end_date, updated_at = excluded.updated_at, last_on_duty_at = CASE WHEN roster.discord_user_id <> excluded.discord_user_id THEN NULL ELSE roster.last_on_duty_at END"
+    ).bind(
+      id, rank, characterName, telegramNumber, discordName, discordUserId, activity,
+      finalLoaDate, sortOrder, updatedAt
+    ).run();
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO roster (id, rank, character_name, telegram_number, discord_name, discord_user_id, activity, loa_end_date, sort_order, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET rank = excluded.rank, character_name = excluded.character_name, telegram_number = excluded.telegram_number, discord_name = excluded.discord_name, discord_user_id = excluded.discord_user_id, activity = excluded.activity, loa_end_date = excluded.loa_end_date, sort_order = excluded.sort_order, updated_at = excluded.updated_at"
+    ).bind(
+      id, rank, characterName, telegramNumber, discordName, discordUserId, activity,
+      finalLoaDate, sortOrder, updatedAt
+    ).run();
+  }
 
   await writeAudit(env.DB, actor, prior ? "Updated roster entry" : "Added roster entry", id, characterName, {
     rank, telegramNumber, discordName, discordUserId, activity, loaEndDate: finalLoaDate
