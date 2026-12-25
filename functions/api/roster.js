@@ -30,29 +30,31 @@ async function expireLeave(db, env) {
   }
 }
 
-function toPublicRecord(row, duty) {
+function toPublicRecord(row, duty, includeDiscordUserId = false) {
   const activityLabel = row.activity === "LOA" && row.loa_end_date
     ? "LOA (until " + row.loa_end_date + ")"
     : row.activity;
-  return {
+  const record = {
     id: row.id,
     rank: row.rank,
     characterName: row.character_name,
     telegramNumber: row.telegram_number || "",
     discordName: duty.discordName || row.discord_name || "",
-    discordUserId: row.discord_user_id || "",
     activity: row.activity,
     activityLabel,
     loaEndDate: row.loa_end_date || "",
     dutyStatus: duty.dutyStatus,
     sortOrder: row.sort_order
   };
+  if (includeDiscordUserId) record.discordUserId = row.discord_user_id || "";
+  return record;
 }
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: "Roster database is not configured." }, 503);
   try {
     await expireLeave(env.DB, env);
+    const viewer = await currentUser(request, env);
     const result = await env.DB.prepare(
       "SELECT * FROM roster ORDER BY CASE rank WHEN 'Medical Director' THEN 0 WHEN 'Chief Doctor' THEN 1 WHEN 'Senior Doctor' THEN 2 WHEN 'Doctor' THEN 3 WHEN 'Junior Doctor' THEN 4 WHEN 'Apprentice Doctor' THEN 5 ELSE 6 END, character_name COLLATE NOCASE ASC"
     ).all();
@@ -61,7 +63,7 @@ export async function onRequestGet({ request, env }) {
     for (let index = 0; index < rows.length; index += 4) {
       const batch = rows.slice(index, index + 4);
       const details = await Promise.all(batch.map(row => dutyDetails(row, env)));
-      batch.forEach((row, position) => detailed.push(toPublicRecord(row, details[position])));
+      batch.forEach((row, position) => detailed.push(toPublicRecord(row, details[position], Boolean(viewer && viewer.canEdit))));
     }
     return json(detailed);
   } catch (error) {
