@@ -31,7 +31,7 @@ export async function onRequestGet({ request, env }) {
         "SELECT nominee_roster_id, nominee_name FROM dotm_votes WHERE cycle_id = ? AND voter_discord_id = ?"
       ).bind(cycle.id, access.user.discordUserId).first();
       myVote = vote || null;
-      if (cycle.status === "Closed") {
+      if (cycle.status === "Closed" || (cycle.status === "Voting" && access.user.canEdit)) {
         const totals = await env.DB.prepare(
           "SELECT n.nominee_roster_id, n.nominee_name, COUNT(v.id) AS votes FROM (SELECT DISTINCT nominee_roster_id, nominee_name FROM dotm_nominations WHERE cycle_id = ?) n LEFT JOIN dotm_votes v ON v.cycle_id = ? AND v.nominee_roster_id = n.nominee_roster_id GROUP BY n.nominee_roster_id, n.nominee_name ORDER BY votes DESC, n.nominee_name COLLATE NOCASE"
         ).bind(cycle.id, cycle.id).all();
