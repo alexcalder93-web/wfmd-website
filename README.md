@@ -58,7 +58,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 1. In Cloudflare, create a Pages project connected to the GitHub repository `alexcalder93-web/wfmd-website`, using the `main` branch.
 2. Choose no framework preset, leave the build command empty, and set the build output directory to `.` (the repository root).
 3. Create a Cloudflare D1 database, for example `wfmd-roster`.
-4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql`, `migrations/0004_duty_sessions.sql`, `migrations/0005_duty_notifications.sql` (if duty announcements are enabled) `, `migrations/0006_roster_training_and_history.sql` and `migrations/0007_department_portal.sql`, in that order, once each in the same production database. Run `migrations/0005_duty_notifications.sql` as well when enabling Discord duty announcements.
+4. In the D1 SQL Console, run `migrations/0001_initial.sql`, then migrations `0002`, `0003` and `0004`. Run `migrations/0005_duty_notifications.sql` when enabling duty announcements. Finally, run `migrations/0006_roster_training_and_history.sql` and `migrations/0007_department_portal.sql`, in that order. Each migration should be run only once in the same production database.
 5. In the Pages project, open **Settings → Bindings** and add a D1 database binding with variable name **DB**, connected to the database you created.
 6. Add the environment variables below under **Settings → Variables and Secrets**. Set them for the Production environment.
 
