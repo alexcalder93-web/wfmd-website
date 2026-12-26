@@ -1,0 +1,67 @@
+/* WFMD staff portal — Edwardian administrative interface */
+.portal-container{max-width:1180px}
+.portal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:22px 0}
+.portal-panel{min-width:0;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);padding:23px;margin:20px 0}
+.portal-panel .section-heading{margin-bottom:18px}
+.portal-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0 26px}
+.portal-stat{background:#f5eedf;border:1px solid var(--line);border-top:3px solid var(--gold);padding:17px 19px;min-width:0}
+.portal-stat>span{display:block;color:#7e6945;font-size:9px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.portal-stat strong{display:block;margin:7px 0 3px;color:var(--forest);font:500 36px/1 'Cormorant Garamond',serif}
+.portal-stat small{display:block;color:var(--muted);font-size:10px;line-height:1.4}
+.portal-link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.portal-link-card{display:block;padding:16px 17px;border:1px solid var(--line);background:#f7f1e5;transition:border-color .15s,transform .15s}
+.portal-link-card:hover{border-color:var(--gold);transform:translateY(-1px)}
+.portal-link-card strong{display:block;color:var(--forest);font:600 21px 'Cormorant Garamond',serif}
+.portal-link-card span{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}
+.portal-form{display:grid;gap:13px}
+.portal-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px}
+.portal-form .form-group{display:grid;gap:6px;min-width:0}
+.portal-form .form-group>span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--forest)}
+.portal-form input,.portal-form select,.portal-form textarea{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);background:#fffdf8;color:#3d4037;font:13px 'Libre Franklin',sans-serif}
+.portal-form textarea{resize:vertical;line-height:1.55}
+.portal-form input:focus,.portal-form select:focus,.portal-form textarea:focus{outline:2px solid #b99a61;outline-offset:1px}
+.portal-form .full-width{grid-column:1/-1}
+.portal-check{display:flex;gap:9px;align-items:center;color:var(--forest);font-size:12px}
+.portal-check input{width:16px;height:16px;accent-color:var(--forest)}
+.portal-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.portal-actions .button,.portal-form>.button{cursor:pointer}
+.portal-message{min-height:16px;color:#315c3b;font-size:11px;line-height:1.5;margin:8px 0 0}
+.portal-message.error{color:#8b4238}
+.portal-feed{display:grid;gap:12px}
+.portal-entry{border:1px solid var(--line);background:#f8f2e6;padding:17px 19px;min-width:0}
+.portal-entry.pinned{border-left:4px solid var(--gold)}
+.portal-entry-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.portal-entry h3{margin:3px 0 8px;color:var(--forest);font:600 25px/1.1 'Cormorant Garamond',serif}
+.portal-entry p{margin:7px 0;color:#555347;font-size:12px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.portal-entry-meta{color:var(--muted);font-size:10px;line-height:1.5}
+.portal-entry-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.portal-entry-actions button,.text-button{border:0;border-bottom:1px solid var(--gold);padding:2px 0;background:transparent;color:var(--forest);font:700 10px 'Libre Franklin',sans-serif;text-transform:uppercase;letter-spacing:.07em;cursor:pointer}
+.portal-entry-actions .danger-button{color:#8b4238;border-color:#b67b6c}
+.portal-tag{display:inline-block;padding:4px 8px;background:#e9dfca;color:#725c37;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.portal-tag.success{background:#e3eadc;color:#39593d}
+.portal-tag.warning{background:#f1e6d3;color:#805e2b}
+.portal-tag.danger{background:#efdfd8;color:#8b4238}
+.portal-empty{border:1px dashed #c9baa0;padding:20px;color:var(--muted);font-size:12px;line-height:1.6;background:#f8f2e6}
+.portal-record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin-top:10px}
+.portal-record-grid div{font-size:11px;color:#575548;line-height:1.5;overflow-wrap:anywhere}
+.portal-record-grid strong{display:block;color:var(--forest);font-size:9px;letter-spacing:.09em;text-transform:uppercase}
+.portal-certificate{position:relative;border:1px solid #cbbb9e;background:#f4ecda;padding:22px 20px;text-align:center;min-width:0;box-shadow:inset 0 0 0 5px #f4ecda,inset 0 0 0 6px #d5c39f}
+.portal-certificate h3{font:600 27px/1.1 'Cormorant Garamond',serif;color:var(--forest);margin:12px 0 8px}
+.portal-certificate .recipient{font:500 23px 'Cormorant Garamond',serif;color:#7c6034;margin:12px 0}
+.portal-certificate p{font-size:11px;color:#615b4c;line-height:1.5}
+.portal-certificate .certificate-number{font-size:9px;letter-spacing:.12em;color:var(--muted)}
+.portal-certificate.revoked{opacity:.72;background:#e9e1d5}
+.portal-certificate .revoked-stamp{display:inline-block;border:2px solid #934e43;color:#934e43;padding:3px 8px;font-size:10px;font-weight:800;letter-spacing:.17em;transform:rotate(-5deg)}
+.portal-choice-list{display:grid;gap:8px;margin-bottom:14px}
+.portal-choice{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);background:#f8f2e6;color:#454438;font-size:12px}
+.portal-choice input{width:16px;height:16px;flex:none;accent-color:var(--forest)}
+.portal-choice strong{display:block;color:var(--forest);font-family:'Cormorant Garamond',serif;font-size:19px}
+.portal-choice small{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:3px}
+.portal-separator{border:0;border-top:1px solid var(--line);margin:15px 0}
+.portal-status-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.portal-table-wrap{overflow-x:auto;border:1px solid var(--line)}
+.portal-table{min-width:680px}
+.portal-table th,.portal-table td{padding:10px 12px;font-size:11px}
+.leave-grid{align-items:start}
+@media(max-width:850px){.portal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.portal-grid{grid-template-columns:1fr}.portal-link-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.portal-container{padding:28px 14px}.portal-panel{padding:17px 14px}.portal-stats{grid-template-columns:1fr 1fr;gap:8px}.portal-stat{padding:13px}.portal-stat strong{font-size:30px}.portal-form-grid{grid-template-columns:1fr}.portal-form .full-width{grid-column:auto}.portal-link-grid,.portal-record-grid{grid-template-columns:1fr}.portal-entry{padding:14px}.portal-entry h3{font-size:23px}}
