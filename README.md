@@ -11,6 +11,12 @@ Public website for the Wild Frontier Medical Department (1907 edition), styled a
 - `library.html` — medical reference index
 - `recruitment.html` — recruitment information
 - `roster-editor.html` — Discord-authenticated roster editor
+- `management.html` — private management dashboard for authorised senior staff
+- `noticeboard.html` — staff-only departmental announcements
+- `leave.html` — staff leave requests and senior approvals
+- `certificates.html` — certificate and qualification archive
+- `incidents.html` — restricted incident register for the Medical Director and Chief Doctor
+- `doctor-of-month.html` — nominations, staff voting and award archive
 
 ## Discord member role cache
 
@@ -52,7 +58,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 1. In Cloudflare, create a Pages project connected to the GitHub repository `alexcalder93-web/wfmd-website`, using the `main` branch.
 2. Choose no framework preset, leave the build command empty, and set the build output directory to `.` (the repository root).
 3. Create a Cloudflare D1 database, for example `wfmd-roster`.
-4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql`, `migrations/0004_duty_sessions.sql`, `migrations/0005_duty_notifications.sql` (if duty announcements are enabled) and `migrations/0006_roster_training_and_history.sql`, in that order, once each in the same production database. Run `migrations/0005_duty_notifications.sql` as well when enabling Discord duty announcements.
+4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql`, `migrations/0004_duty_sessions.sql`, `migrations/0005_duty_notifications.sql` (if duty announcements are enabled) `, `migrations/0006_roster_training_and_history.sql` and `migrations/0007_department_portal.sql`, in that order, once each in the same production database. Run `migrations/0005_duty_notifications.sql` as well when enabling Discord duty announcements.
 5. In the Pages project, open **Settings → Bindings** and add a D1 database binding with variable name **DB**, connected to the database you created.
 6. Add the environment variables below under **Settings → Variables and Secrets**. Set them for the Production environment.
 
@@ -76,6 +82,19 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 9. Redeploy the Cloudflare Pages project after setting the binding and environment variables. Use the Cloudflare Pages `pages.dev` address as the interactive website address.
 
 To copy Discord IDs, enable Developer Mode in Discord, then right-click the server, roles and members and choose **Copy ID**. Enter the ON DUTY role ID and the permitted editor/admin role IDs in Cloudflare. The website checks role IDs, not role names, so renaming a role will not break permission checks.
+
+## Department staff portal
+
+The Department Portal uses the same Discord session and production D1 database as the roster editor. Apply `migrations/0007_department_portal.sql` once to the production `wfmd-roster` database before using the new pages.
+
+- **Management Dashboard:** visible to the configured roster editor and administrator roles. Shows staff activity, pending leave requests, notices, the award round and recent non-confidential audit activity.
+- **Staff Noticeboard:** signed-in WFMD server members can read notices. Senior roster editors can publish and edit notices; only the Medical Director and Chief Doctor can remove them.
+- **Leave Requests:** roster-linked staff can submit a request with a requested final day and reason. The roster stays unchanged until a Senior Doctor, Chief Doctor or Medical Director approves it. Approval sets the roster to LOA; the existing LOA expiry process returns it to Active after the final day.
+- **Certificates:** signed-in staff can view the register. Senior roster editors can issue certificates for occupied roster entries; the Medical Director and Chief Doctor can revoke them. Revoked certificates remain in the archive.
+- **Incident Register:** only the configured Medical Director and Chief Doctor administrator roles can read or write these restricted records. Keep entries in-character and do not record real-world patient or personal information.
+- **Doctor of the Month:** roster-linked staff may nominate one other doctor during the nominations phase and cast one vote during the voting phase. A vote may be changed before voting closes. Senior roster editors open rounds, move them to voting and archive the result. A tied result must be resolved by selecting one of the tied leaders. Closed winners remain in the award archive.
+
+Role permissions use the existing Production variables `ROSTER_EDITOR_ROLE_IDS` and `ROSTER_ADMIN_ROLE_IDS`. No additional Discord bot permissions or OAuth scopes are required. The incident register is intentionally separated from the general management dashboard and its restricted audit events are excluded from the dashboard activity feed.
 
 ## Deploy the separate duty tracker Worker
 
