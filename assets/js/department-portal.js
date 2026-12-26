@@ -352,6 +352,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (account.canEdit) {
       const rosterData = await api("/api/roster");
+      $("#incident-subject").innerHTML = '<option value="">Not linked to a roster entry</option>';
       rosterData.filter(person => person.characterName && person.characterName !== "Vacant").forEach(person => {
         const option = document.createElement("option");
         option.value = person.id;
