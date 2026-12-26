@@ -299,9 +299,10 @@ export async function onRequestPost({ request, env }) {
         "SELECT assigned_office, joined_department_at, last_promoted_at, training_checklist_json FROM roster WHERE id = ?"
       ).bind(id).first()
     : null;
-  const joinedAt = joinedDepartmentAt || (prior ? "" : today);
-  let lastPromotedAt = submittedLastPromotedAt;
-  if (prior && prior.rank !== rank && (!lastPromotedAt || lastPromotedAt === (priorExtended?.last_promoted_at || ""))) {
+  // Preserve already-recorded personnel dates when an editor leaves an existing date field blank.
+  const joinedAt = joinedDepartmentAt || priorExtended?.joined_department_at || (prior ? "" : today);
+  let lastPromotedAt = submittedLastPromotedAt || priorExtended?.last_promoted_at || "";
+  if (prior && prior.rank !== rank && (!submittedLastPromotedAt || submittedLastPromotedAt === (priorExtended?.last_promoted_at || ""))) {
     lastPromotedAt = today;
   }
   let sortOrder = prior ? Number(prior.sort_order) : null;
