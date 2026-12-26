@@ -9,8 +9,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   const activitySelect = document.getElementById("activity");
   const loaGroup = document.getElementById("loa-date-group");
   const loaDate = document.getElementById("loa-end-date");
+  const trainingInputs = Array.from(document.querySelectorAll("[data-training-id]"));
   let canDelete = false;
   let entries = [];
+
+  const trainingModules = [
+    ["orientation", "Department orientation and chain of command"],
+    ["roleplay", "Roleplay foundations and communication"],
+    ["equipment", "Medical equipment and supplies"],
+    ["duty_dispatch", "Duty, dispatch and scene management"],
+    ["patient_assessment", "Patient reception, consent and assessment"],
+    ["examination_grimoire", "Murphy’s Doctor examination and grimoire"],
+    ["treatment_prescriptions", "Treatment form and prescriptions"],
+    ["injury_surgery", "Injury treatment and surgery"],
+    ["burns_illness_environment", "Burns, illness and environmental conditions"],
+    ["poisoning_medicine_control", "Poisoning, overdose and medicine control"],
+    ["coma_revival_dispensary", "Coma, revival and dispensary care"],
+    ["exceptional_procedures", "Surgery and exceptional procedures"],
+    ["recovery_aftercare", "Recovery, discharge and aftercare"],
+    ["records_confidentiality", "Records, prescriptions and confidentiality"],
+    ["death_professional_review", "Death handling and professional review"]
+  ];
 
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
@@ -24,10 +43,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     return count + " / 3";
   }
 
-  function formatLastOnDuty(value) {
+  function formatDate(value) {
     if (!value) return "Not recorded";
-    const date = new Date(value);
+    const date = new Date(String(value).slice(0, 10) + "T12:00:00Z");
     if (Number.isNaN(date.getTime())) return "Not recorded";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      dateStyle: "medium"
+    }).format(date);
+  }
+
+  function formatDateTime(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
     return new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/London",
       dateStyle: "medium",
@@ -58,10 +87,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!selected) loaDate.value = "";
   }
 
+  function setTrainingChecklist(completedModules) {
+    const completed = new Set(Array.isArray(completedModules) ? completedModules : []);
+    trainingInputs.forEach(input => {
+      input.checked = completed.has(input.dataset.trainingId);
+    });
+    updateTrainingProgress();
+  }
+
+  function updateTrainingProgress() {
+    const completed = trainingInputs.filter(input => input.checked).length;
+    const counter = document.getElementById("training-progress-count");
+    if (counter) counter.textContent = completed + " / " + trainingModules.length + " completed";
+  }
+
   function resetForm() {
     form.reset();
     document.getElementById("record-id").value = "";
     activitySelect.value = "Active";
+    document.getElementById("assigned-office").value = "";
+    document.getElementById("joined-department-at").value = "";
+    document.getElementById("last-promoted-at").value = "";
+    setTrainingChecklist([]);
     document.getElementById("form-heading").textContent = "Add Doctor";
     document.getElementById("save-record").textContent = "Save Roster Entry";
     toggleLoaField();
@@ -70,20 +117,27 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderEntries() {
     if (!entries.length) {
-      rowsBody.innerHTML = '<tr><td colspan="6">No roster entries have been added.</td></tr>';
+      rowsBody.innerHTML = '<tr><td colspan="11">No roster entries have been added.</td></tr>';
       return;
     }
 
     rowsBody.innerHTML = entries.map(person => {
       const activity = person.activityLabel || person.activity;
       const duty = person.dutyStatus || "Off Duty";
+      const trainingCount = Array.isArray(person.trainingCompletedModules) ? person.trainingCompletedModules.length : 0;
       const actions = '<button class="text-action" type="button" data-edit="' + escapeHtml(person.id) + '">Edit</button>' +
         (canDelete ? '<button class="text-action danger-text" type="button" data-delete="' + escapeHtml(person.id) + '">Remove</button>' : "");
       return '<tr>' +
         '<td><strong>' + escapeHtml(person.characterName) + '</strong><small>' + escapeHtml(person.rank) + '</small></td>' +
         '<td>' + escapeHtml(activity) + '</td>' +
         '<td>' + escapeHtml(duty) + '</td>' +
-        '<td class="last-duty-cell">' + escapeHtml(formatLastOnDuty(person.lastOnDutyAt)) + '</td>' +
+        '<td class="session-count-cell">' + trainingCount + ' / ' + trainingModules.length + '</td>' +
+        '<td>' + escapeHtml(person.assignedOffice || "Not assigned") + '</td>' +
+        '<td class="roster-date-cell">' + escapeHtml(formatDate(person.joinedDepartmentAt)) + '</td>' +
+        '<td class="roster-date-cell">' + escapeHtml(formatDate(person.lastPromotedAt)) + '</td>' +
+        '<td class="last-edited-cell">' + escapeHtml(person.lastEditedBy || "Not recorded") +
+          (person.lastEditedAt ? '<small class="edited-by-date">' + escapeHtml(formatDateTime(person.lastEditedAt)) + '</small>' : '') + '</td>' +
+        '<td class="last-duty-cell">' + escapeHtml(formatDateTime(person.lastOnDutyAt) || "Not recorded") + '</td>' +
         '<td class="session-count-cell">' + escapeHtml(formatDutySessions(person.dutySessionsLast7Days)) + '</td>' +
         '<td class="action-cell">' + actions + '</td>' +
         '</tr>';
@@ -111,6 +165,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   document.getElementById("cancel-edit").addEventListener("click", resetForm);
   activitySelect.addEventListener("change", toggleLoaField);
+  trainingInputs.forEach(input => input.addEventListener("change", updateTrainingProgress));
 
   rowsBody.addEventListener("click", async event => {
     const editButton = event.target.closest("[data-edit]");
@@ -125,6 +180,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("telegram-number").value = person.telegramNumber || "";
       document.getElementById("discord-name").value = person.discordName || "";
       document.getElementById("discord-user-id").value = person.discordUserId || "";
+      document.getElementById("assigned-office").value = person.assignedOffice || "";
+      document.getElementById("joined-department-at").value = person.joinedDepartmentAt || "";
+      document.getElementById("last-promoted-at").value = person.lastPromotedAt || "";
+      setTrainingChecklist(person.trainingCompletedModules || []);
       activitySelect.value = person.activity || "Active";
       loaDate.value = person.loaEndDate || "";
       document.getElementById("form-heading").textContent = "Edit Doctor";
@@ -164,7 +223,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       discordName: document.getElementById("discord-name").value.trim(),
       discordUserId: document.getElementById("discord-user-id").value.trim(),
       activity: activitySelect.value,
-      loaEndDate: activitySelect.value === "LOA" ? loaDate.value : ""
+      loaEndDate: activitySelect.value === "LOA" ? loaDate.value : "",
+      assignedOffice: document.getElementById("assigned-office").value.trim(),
+      joinedDepartmentAt: document.getElementById("joined-department-at").value,
+      lastPromotedAt: document.getElementById("last-promoted-at").value,
+      trainingCompletedModules: trainingInputs.filter(input => input.checked).map(input => input.dataset.trainingId)
     };
 
     try {
@@ -175,7 +238,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
       await loadEntries();
       resetForm();
-      message(formMessage, "Roster entry saved successfully.", false);
+      message(formMessage, "Roster entry saved successfully. Your name has been recorded as the last editor.", false);
     } catch (error) {
       message(formMessage, error.message, true);
     }
@@ -192,15 +255,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         "discord_profile_rejected_token": "The session was found, but Discord rejected its saved access token. The session may need to be refreshed by signing in again.",
         "discord_guild_membership_not_found": "Discord could not find your account as a member of the configured WFMD server. Check DISCORD_GUILD_ID and guild membership.",
         "discord_member_lookup_failed_401": "Discord rejected the membership lookup as unauthorised. Sign out, revoke the old WFMD Website authorisation in Discord User Settings → Authorised Apps, then sign in again.",
-        "discord_member_lookup_failed_403": "Discord denied access to the membership lookup. The current login may not have granted guilds.members.read. Sign out, revoke the WFMD Website authorisation in Discord User Settings → Authorised Apps, then sign in again and approve the requested access.",
+        "discord_member_lookup_failed_403": "Discord denied access to the membership lookup. The current login may not have granted guilds.members.read. Sign out, revoke the old WFMD Website authorisation in Discord User Settings → Authorised Apps, then sign in again and approve the requested access.",
         "discord_member_lookup_failed_429": "Discord rate-limited the membership lookup. The site now caches role checks and will honour Discord's cooldown. Wait for the cooldown, then reload and sign in again.",
         "discord_member_lookup_rate_limited": "Discord rate-limited the member lookup. The site now caches role checks and will honour Discord's cooldown. Wait for the cooldown, then reload and sign in again.",
         "discord_member_cache_not_ready": "The Discord role cache table is missing. Run migrations/0002_discord_member_cache.sql in the wfmd-roster D1 database, then redeploy.",
         "missing_discord_bot_token": "DISCORD_BOT_TOKEN is missing from Cloudflare Production secrets.",
         "discord_bot_token_rejected": "Discord rejected the bot token. Check DISCORD_BOT_TOKEN in Cloudflare Production secrets.",
         "discord_bot_forbidden": "Discord denied the bot's member lookup. Check that the WFMD Website bot is still installed in your server.",
-        "discord_member_lookup_failed_401": "Discord rejected the bot token. Check DISCORD_BOT_TOKEN in Cloudflare Production secrets.",
-        "discord_member_lookup_failed_403": "Discord denied the bot's member lookup. Check that the WFMD Website bot is still installed in your server.",
         "discord_member_lookup_failed_unknown": "Discord member lookup failed unexpectedly. Check Cloudflare Pages Function logs.",
         "discord_member_lookup_failed_500": "Discord returned a server error while checking your WFMD membership. Try again shortly.",
         "discord_member_lookup_failed_502": "Discord returned a gateway error while checking your WFMD membership. Try again shortly.",
@@ -249,6 +310,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       "Signed in as " + account.displayName + (canDelete ? " · roster editor and administrator" : " · roster editor");
     await loadEntries();
     toggleLoaField();
+    updateTrainingProgress();
   } catch (error) {
     authPanel.hidden = false;
     authMessage.textContent = "The secure editor backend is not available on this host yet. Deploy this repository to Cloudflare Pages and complete the Discord and database configuration first.";
