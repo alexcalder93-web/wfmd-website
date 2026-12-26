@@ -409,6 +409,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function resetIncidentForm() {
       $("#incident-form").reset();
       $("#incident-id").value = "";
+      $("#incident-date").value = todayLocal();
       $("#incident-form-title").textContent = "Record an Incident";
       $("#incident-save").textContent = "Save Restricted Record";
       message($("#incident-message"), "", false);
