@@ -97,6 +97,7 @@ export async function currentUser(request, env, diagnostic = false) {
     avatar: profile.avatar || "",
     roles: roleIds,
     canEdit,
+    canAdmin: isAdmin,
     canDelete: adminRoles.length ? isAdmin : canEdit
   };
 }
