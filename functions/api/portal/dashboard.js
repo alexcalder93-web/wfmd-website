@@ -12,7 +12,7 @@ export async function onRequestGet({ request, env }) {
       env.DB.prepare("SELECT COUNT(*) AS total FROM loa_requests WHERE status = 'Pending'").first(),
       env.DB.prepare("SELECT COUNT(*) AS total FROM department_notices").first(),
       env.DB.prepare(
-        "SELECT action, target_name, actor_discord_name, created_at FROM audit_log ORDER BY datetime(created_at) DESC, id DESC LIMIT 10"
+        "SELECT action, target_name, actor_discord_name, created_at FROM audit_log WHERE LOWER(action) NOT LIKE '%incident%' ORDER BY datetime(created_at) DESC, id DESC LIMIT 10"
       ).all(),
       env.DB.prepare("SELECT id, month_label, status FROM dotm_cycles WHERE status <> 'Closed' ORDER BY created_at DESC LIMIT 1").first()
     ]);
