@@ -32,7 +32,8 @@ function noticeEmbed(notice, env) {
   const maxDescription = 4096 - linkText.length;
   let description = String(notice.body || "");
   if (description.length > maxDescription) {
-    description = description.slice(0, maxDescription - 20).trimEnd() + "\n\n… (continued on the website)";
+    const continuation = "\n\n… (continued on the website)";
+    description = description.slice(0, maxDescription - continuation.length).trimEnd() + continuation;
   }
   description += linkText;
 
