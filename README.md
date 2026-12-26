@@ -39,6 +39,8 @@ Duty status is not edited manually. For a linked Discord account, the website ch
 
 The Discord Name column prefers the member's current server nickname, then Discord global display name, then username. The editor's Discord Name field is used as a fallback.
 
+The public staff roster also shows the 15-module Academy training checklist, assigned doctor's office, department joining date, last promotion date and the name/time of the last human editor. Authorised roster editors can update office and dates and sign off each Academy module in the roster editor. The last editor is captured automatically from the signed-in Discord account; system activity-status changes do not replace that human editor attribution. New roster entries default their joining date to the day they are added. Existing historical joining and promotion dates are left blank until leadership enters confirmed dates. Changing a doctor's rank automatically sets the last-promotion date to the date of that change unless an explicit historical date is supplied.
+
 ## Important hosting distinction
 
 GitHub Pages only serves the static files. It does not execute the secure Discord authentication or API functions in the `functions/` folder.
@@ -50,7 +52,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 1. In Cloudflare, create a Pages project connected to the GitHub repository `alexcalder93-web/wfmd-website`, using the `main` branch.
 2. Choose no framework preset, leave the build command empty, and set the build output directory to `.` (the repository root).
 3. Create a Cloudflare D1 database, for example `wfmd-roster`.
-4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql` and `migrations/0004_duty_sessions.sql`, in that order, once each in the same production database. Run `migrations/0005_duty_notifications.sql` as well when enabling Discord duty announcements.
+4. In the D1 SQL Console, run the complete SQL file `migrations/0001_initial.sql`. Then run `migrations/0002_discord_member_cache.sql`, `migrations/0003_last_on_duty_tracking.sql`, `migrations/0004_duty_sessions.sql`, `migrations/0005_duty_notifications.sql` (if duty announcements are enabled) and `migrations/0006_roster_training_and_history.sql`, in that order, once each in the same production database. Run `migrations/0005_duty_notifications.sql` as well when enabling Discord duty announcements.
 5. In the Pages project, open **Settings → Bindings** and add a D1 database binding with variable name **DB**, connected to the database you created.
 6. Add the environment variables below under **Settings → Variables and Secrets**. Set them for the Production environment.
 
