@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="A private overview of WFMD personnel, activity and outstanding administration."><title>Department Management | Wild Frontier Medical Department</title><link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/portal.css"></head><body data-portal-page="management">
+<header class="site-header"><div class="header-inner"><div class="masthead"><a class="brand-logo" href="index.html" aria-label="WFMD home"><img src="assets/images/wfmd-logo.webp" alt="WFMD emblem"></a><div><div class="brand-kicker">Service · Skill · Duty</div><div class="brand-name">Wild Frontier Medical Department</div><div class="brand-sub">Official Department Portal · 1907 Edition</div></div><button class="mobile-toggle" aria-expanded="false">Menu</button></div><nav class="main-nav"><a href="index.html">Home</a><a href="roster.html">Staff Roster</a><a href="handbook.html">Handbook</a><a href="academy.html">Training Academy</a><a href="library.html">Medical Library</a><a href="recruitment.html">Recruitment</a><a href="noticeboard.html">Staff Noticeboard</a><a href="leave.html">Leave Requests</a><a href="certificates.html">Certificates</a><a href="doctor-of-month.html">Doctor of the Month</a><a class="manager-only" href="management.html" hidden>Management</a><a class="admin-only" href="incidents.html" hidden>Incident Register</a></nav></div></header>
+<section class="page-hero"><div class="page-hero-inner"><div class="eyebrow">Wild Frontier · 1907</div><h1>Department Management</h1><p>A private overview of WFMD personnel, activity and outstanding administration.</p></div></section>
+<main class="container portal-container">
+<section id="portal-login" class="notice auth-panel" hidden><h2>Sign in to the Department Portal</h2><p>Use your WFMD Discord account to access departmental records and staff services.</p><a class="button" href="/api/auth/login">Sign in with Discord</a></section>
+<section id="portal-denied" class="notice warning" hidden><h2>Access restricted</h2><p id="portal-denied-message">Your Discord account does not have permission to access this page.</p><p id="portal-account-name" class="small-print"></p></section>
+
+<section id="management-content" hidden>
+<div class="editor-toolbar"><div><div class="eyebrow">Senior staff administration</div><h2>Management Dashboard</h2><p id="management-greeting" class="small-print"></p></div><a class="button outline-button" href="roster-editor.html">Open Roster Management</a></div>
+<div class="portal-stats">
+<article class="portal-stat"><span>Staff on roster</span><strong id="stat-total">—</strong><small>Occupied departmental positions</small></article>
+<article class="portal-stat"><span>Active</span><strong id="stat-active">—</strong><small>Current activity status</small></article>
+<article class="portal-stat"><span>On leave</span><strong id="stat-loa">—</strong><small>Approved LOA records</small></article>
+<article class="portal-stat"><span>Pending leave</span><strong id="stat-pending-leave">—</strong><small>Awaiting senior review</small></article>
+<article class="portal-stat"><span>Notices published</span><strong id="stat-notices">—</strong><small>Department noticeboard</small></article>
+<article class="portal-stat admin-only" hidden><span>Open incidents</span><strong id="stat-incidents">—</strong><small>Restricted register</small></article>
+</div>
+<div class="portal-grid">
+<section class="portal-panel"><div class="section-heading"><div><div class="eyebrow">Administration</div><h2>Department Services</h2></div></div><div class="portal-link-grid">
+<a class="portal-link-card" href="noticeboard.html"><strong>Staff Noticeboard</strong><span>Publish announcements and operational notices.</span></a>
+<a class="portal-link-card" href="leave.html"><strong>Leave Requests</strong><span>Review pending requests and approved leave.</span></a>
+<a class="portal-link-card" href="certificates.html"><strong>Certificates</strong><span>Issue awards, qualifications and promotion records.</span></a>
+<a class="portal-link-card" href="doctor-of-month.html"><strong>Doctor of the Month</strong><span>Open nominations, voting and archive results.</span></a>
+<a class="portal-link-card admin-only" href="incidents.html" hidden><strong>Incident Register</strong><span>Review confidential departmental matters.</span></a>
+<a class="portal-link-card" href="roster-editor.html"><strong>Roster Management</strong><span>Manage appointments, training and service history.</span></a>
+</div></section>
+<section class="portal-panel"><div class="section-heading"><div><div class="eyebrow">Department record</div><h2>Current Award Round</h2></div></div><div id="dashboard-dotm" class="portal-empty">No open Doctor of the Month round.</div></section>
+</div>
+<section class="portal-panel"><div class="section-heading"><div><div class="eyebrow">Audit history</div><h2>Recent Department Activity</h2></div></div><div id="dashboard-activity" class="portal-feed"><p class="portal-empty">Loading activity…</p></div></section>
+<p id="management-message" class="portal-message" aria-live="polite"></p>
+</section>
+</main>
+<footer><div class="footer-inner"><div><strong>Wild Frontier Medical Department</strong><small>Official Department Portal · 1907 Edition</small></div><div class="footer-links"><a href="index.html">Home</a><a href="roster.html">Staff Roster</a><a href="handbook.html">Handbook</a><a href="academy.html">Training Academy</a><a href="library.html">Medical Library</a></div></div></footer>
+<script src="assets/js/site.js"></script><script src="assets/js/department-portal.js"></script></body></html>
