@@ -11,6 +11,13 @@ const RANKS = [
   "Apprentice Doctor"
 ];
 const ACTIVITIES = ["Active", "Semi Active", "Inactive", "LOA", "Suspended"];
+const TRAINING_MODULES = [
+  "orientation", "roleplay", "equipment", "duty_dispatch", "patient_assessment",
+  "examination_grimoire", "treatment_prescriptions", "injury_surgery",
+  "burns_illness_environment", "poisoning_medicine_control",
+  "coma_revival_dispensary", "exceptional_procedures", "recovery_aftercare",
+  "records_confidentiality", "death_professional_review"
+];
 const FOUR_DAYS_SECONDS = 4 * 24 * 60 * 60;
 const SEVEN_DAYS_SECONDS = 7 * 24 * 60 * 60;
 
@@ -20,6 +27,31 @@ async function hasLastOnDutyColumn(db) {
     return true;
   } catch {
     return false;
+  }
+}
+
+async function hasExtendedRosterColumns(db) {
+  try {
+    await db.prepare("SELECT assigned_office, joined_department_at, last_promoted_at, training_checklist_json, last_edited_by, last_edited_at FROM roster LIMIT 1").first();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function validDateOnly(value) {
+  if (!value) return true;
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function readTrainingModules(row) {
+  try {
+    const parsed = JSON.parse(row.training_checklist_json || "[]");
+    return Array.isArray(parsed) ? [...new Set(parsed.filter(value => TRAINING_MODULES.includes(value)))] : [];
+  } catch {
+    return [];
   }
 }
 
@@ -150,7 +182,15 @@ function toPublicRecord(row, duty, includeDiscordUserId = false, stats = null) {
     dutyTrackingSince: stats && row.discord_user_id && stats.states.has(row.id + ":" + row.discord_user_id)
       ? new Date(stats.states.get(row.id + ":" + row.discord_user_id).trackingStartedAt * 1000).toISOString()
       : "",
-    sortOrder: row.sort_order
+    sortOrder: row.sort_order,
+    assignedOffice: row.assigned_office || "",
+    joinedDepartmentAt: row.joined_department_at || "",
+    lastPromotedAt: row.last_promoted_at || "",
+    trainingCompletedModules: readTrainingModules(row),
+    trainingCompletedCount: readTrainingModules(row).length,
+    trainingTotal: TRAINING_MODULES.length,
+    lastEditedBy: row.last_edited_by || "",
+    lastEditedAt: row.last_edited_at || ""
   };
   if (includeDiscordUserId) record.discordUserId = row.discord_user_id || "";
   return record;
@@ -220,12 +260,21 @@ export async function onRequestPost({ request, env }) {
   const discordUserId = String(record.discordUserId || "").trim();
   const activity = String(record.activity || "Active");
   const loaEndDate = String(record.loaEndDate || "").trim();
+  const assignedOffice = String(record.assignedOffice || "").trim();
+  const joinedDepartmentAt = String(record.joinedDepartmentAt || "").trim();
+  const submittedLastPromotedAt = String(record.lastPromotedAt || "").trim();
+  const trainingCompletedModules = Array.isArray(record.trainingCompletedModules)
+    ? [...new Set(record.trainingCompletedModules.filter(value => TRAINING_MODULES.includes(value)))]
+    : [];
 
   if (!RANKS.includes(rank)) return json({ error: "Choose a valid departmental rank." }, 400);
   if (!characterName || characterName.length > 80) return json({ error: "Enter a character name (80 characters maximum)." }, 400);
   if (telegramNumber.length > 50) return json({ error: "Telegram number must be 50 characters or fewer." }, 400);
   if (discordName.length > 80) return json({ error: "Discord name must be 80 characters or fewer." }, 400);
   if (discordUserId && !/^\d{17,20}$/.test(discordUserId)) return json({ error: "Enter a valid Discord User ID (17–20 digits)." }, 400);
+  if (assignedOffice.length > 120) return json({ error: "Assigned office must be 120 characters or fewer." }, 400);
+  if (!validDateOnly(joinedDepartmentAt)) return json({ error: "Enter a valid department joining date." }, 400);
+  if (!validDateOnly(submittedLastPromotedAt)) return json({ error: "Enter a valid last promotion date." }, 400);
   if (!ACTIVITIES.includes(activity)) return json({ error: "Choose a valid activity status." }, 400);
 
   const today = localDate(env);
@@ -241,9 +290,20 @@ export async function onRequestPost({ request, env }) {
   }
 
   const trackingReady = await hasLastOnDutyColumn(env.DB);
+  const extendedReady = await hasExtendedRosterColumns(env.DB);
   const prior = await env.DB.prepare(
-    "SELECT sort_order, character_name, discord_user_id FROM roster WHERE id = ?"
+    "SELECT sort_order, character_name, discord_user_id, rank FROM roster WHERE id = ?"
   ).bind(id).first();
+  const priorExtended = prior && extendedReady
+    ? await env.DB.prepare(
+        "SELECT assigned_office, joined_department_at, last_promoted_at, training_checklist_json FROM roster WHERE id = ?"
+      ).bind(id).first()
+    : null;
+  const joinedAt = joinedDepartmentAt || (prior ? "" : today);
+  let lastPromotedAt = submittedLastPromotedAt;
+  if (prior && prior.rank !== rank && (!lastPromotedAt || lastPromotedAt === (priorExtended?.last_promoted_at || ""))) {
+    lastPromotedAt = today;
+  }
   let sortOrder = prior ? Number(prior.sort_order) : null;
   if (sortOrder === null) {
     const maximum = await env.DB.prepare("SELECT COALESCE(MAX(sort_order), -1) AS maximum FROM roster").first();
@@ -251,7 +311,16 @@ export async function onRequestPost({ request, env }) {
   }
   const finalLoaDate = activity === "LOA" ? loaEndDate : null;
   const updatedAt = new Date().toISOString();
-  if (trackingReady) {
+  if (extendedReady) {
+    await env.DB.prepare(
+      "INSERT INTO roster (id, rank, character_name, telegram_number, discord_name, discord_user_id, activity, loa_end_date, sort_order, updated_at, last_on_duty_at, assigned_office, joined_department_at, last_promoted_at, training_checklist_json, last_edited_by, last_edited_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET rank = excluded.rank, character_name = excluded.character_name, telegram_number = excluded.telegram_number, discord_name = excluded.discord_name, discord_user_id = excluded.discord_user_id, activity = excluded.activity, loa_end_date = excluded.loa_end_date, updated_at = excluded.updated_at, last_on_duty_at = CASE WHEN roster.discord_user_id <> excluded.discord_user_id THEN NULL ELSE roster.last_on_duty_at END, assigned_office = excluded.assigned_office, joined_department_at = excluded.joined_department_at, last_promoted_at = excluded.last_promoted_at, training_checklist_json = excluded.training_checklist_json, last_edited_by = excluded.last_edited_by, last_edited_at = excluded.last_edited_at"
+    ).bind(
+      id, rank, characterName, telegramNumber, discordName, discordUserId, activity,
+      finalLoaDate, sortOrder, updatedAt, assignedOffice, joinedAt || null,
+      lastPromotedAt || null, JSON.stringify(trainingCompletedModules),
+      actor.displayName || actor.username || "WFMD Staff", updatedAt
+    ).run();
+  } else if (trackingReady) {
     await env.DB.prepare(
       "INSERT INTO roster (id, rank, character_name, telegram_number, discord_name, discord_user_id, activity, loa_end_date, sort_order, updated_at, last_on_duty_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL) ON CONFLICT(id) DO UPDATE SET rank = excluded.rank, character_name = excluded.character_name, telegram_number = excluded.telegram_number, discord_name = excluded.discord_name, discord_user_id = excluded.discord_user_id, activity = excluded.activity, loa_end_date = excluded.loa_end_date, updated_at = excluded.updated_at, last_on_duty_at = CASE WHEN roster.discord_user_id <> excluded.discord_user_id THEN NULL ELSE roster.last_on_duty_at END"
     ).bind(
@@ -268,7 +337,12 @@ export async function onRequestPost({ request, env }) {
   }
 
   await writeAudit(env.DB, actor, prior ? "Updated roster entry" : "Added roster entry", id, characterName, {
-    rank, telegramNumber, discordName, discordUserId, activity, loaEndDate: finalLoaDate
+    rank, telegramNumber, discordName, discordUserId, activity, loaEndDate: finalLoaDate,
+    assignedOffice,
+    joinedDepartmentAt: joinedAt || null,
+    lastPromotedAt: lastPromotedAt || null,
+    trainingCompletedModules,
+    trainingCompletedCount: trainingCompletedModules.length
   });
   return json({ ok: true, id });
 }
