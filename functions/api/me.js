@@ -12,6 +12,7 @@ export async function onRequestGet({ request, env }) {
       loggedIn: true,
       canEdit: user.canEdit,
       canDelete: user.canDelete,
+      canAdmin: user.canAdmin,
       discordUserId: user.discordUserId,
       username: user.username,
       displayName: user.displayName
