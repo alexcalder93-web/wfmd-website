@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       person.rank, person.characterName, person.name, person.telegramNumber,
       person.discordName, person.activityLabel, person.activity, person.dutyStatus,
       person.assignedOffice, person.joinedDepartmentAt, person.lastPromotedAt,
-      person.lastEditedBy, person.lastOnDutyAt, ...(person.trainingCompletedModules || [])
+      person.lastEditedBy, person.lastOnDutyAt, ...trainingModules.map(([, label]) => label), ...(person.trainingCompletedModules || [])
     ].join(" ").toLowerCase().includes(query));
     render(filtered);
   }
