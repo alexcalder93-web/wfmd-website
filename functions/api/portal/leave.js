@@ -50,9 +50,10 @@ export async function onRequestPost({ request, env }) {
       const person = await env.DB.prepare("SELECT activity FROM roster WHERE id = ?").bind(requestRow.roster_id).first();
       if (!person) return json({ error: "The doctor's roster entry no longer exists." }, 404);
       if (person.activity === "Suspended") return json({ error: "A suspended roster entry cannot be placed on LOA." }, 409);
+      const approvedAt = portalNow();
       await env.DB.prepare(
-        "UPDATE roster SET activity = 'LOA', loa_end_date = ?, updated_at = ? WHERE id = ?"
-      ).bind(requestRow.requested_until, portalNow(), requestRow.roster_id).run();
+        "UPDATE roster SET activity = 'LOA', loa_end_date = ?, updated_at = ?, last_edited_by = ?, last_edited_at = ? WHERE id = ?"
+      ).bind(requestRow.requested_until, approvedAt, access.user.displayName, approvedAt, requestRow.roster_id).run();
     }
     const now = portalNow();
     await env.DB.prepare(
