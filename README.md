@@ -76,6 +76,7 @@ The public GitHub Pages copy can remain available as a static backup. To use Dis
 | `ROSTER_EDITOR_ROLE_IDS` | Comma-separated role IDs allowed to add and edit roster entries |
 | `ROSTER_ADMIN_ROLE_IDS` | Optional comma-separated role IDs allowed to remove entries; if blank, editors can also remove |
 | `APP_TIMEZONE` | Use `Europe/London` for LOA date expiry |
+| `DISCORD_ANNOUNCEMENT_CHANNEL_ID` | Optional text or Announcement channel ID in the WFMD Discord server for automatic Noticeboard posts |
 
 7. In the Discord Developer Portal, configure the OAuth2 redirect URL to exactly match `DISCORD_REDIRECT_URI`. The application needs the `identify` OAuth2 scope. The installed bot performs server-member and role lookups.
 8. Add the application's bot user to the WFMD Discord server. The bot token is used server-side to look up the linked roster members' current role IDs; it is never sent to a visitor's browser.
@@ -88,13 +89,26 @@ To copy Discord IDs, enable Developer Mode in Discord, then right-click the serv
 The Department Portal uses the same Discord session and production D1 database as the roster editor. Apply `migrations/0007_department_portal.sql` once to the production `wfmd-roster` database before using the new pages.
 
 - **Management Dashboard:** visible to the configured roster editor and administrator roles. Shows staff activity, pending leave requests, notices, the award round and recent non-confidential audit activity.
-- **Staff Noticeboard:** signed-in WFMD server members can read notices. Senior roster editors can publish and edit notices; only the Medical Director and Chief Doctor can remove them.
+- **Staff Noticeboard:** signed-in WFMD server members can read notices. Senior roster editors can publish and edit notices; only the Medical Director and Chief Doctor can remove them. When `DISCORD_ANNOUNCEMENT_CHANNEL_ID` is configured, publishing a notice also creates a formatted Discord embed in the selected WFMD channel; edits update that same bot-authored message. Failed posts are shown on the Noticeboard with a retry action.
 - **Leave Requests:** roster-linked staff can submit a request with a requested final day and reason. The roster stays unchanged until a Senior Doctor, Chief Doctor or Medical Director approves it. Approval sets the roster to LOA; the existing LOA expiry process returns it to Active after the final day.
 - **Certificates:** signed-in staff can view the register. Senior roster editors can issue certificates for occupied roster entries; the Medical Director and Chief Doctor can revoke them. Revoked certificates remain in the archive.
 - **Incident Register:** only the configured Medical Director and Chief Doctor administrator roles can read or write these restricted records. Keep entries in-character and do not record real-world patient or personal information.
 - **Doctor of the Month:** roster-linked staff may nominate one other doctor during the nominations phase and cast one vote during the voting phase. A vote may be changed before voting closes. Senior roster editors open rounds, move them to voting and archive the result. A tied result must be resolved by selecting one of the tied leaders. Closed winners remain in the award archive.
 
 Role permissions use the existing Production variables `ROSTER_EDITOR_ROLE_IDS` and `ROSTER_ADMIN_ROLE_IDS`. No additional Discord bot permissions or OAuth scopes are required. The incident register is intentionally separated from the general management dashboard and its restricted audit events are excluded from the dashboard activity feed.
+
+### Automatic Discord Noticeboard announcements
+
+To publish website notices into a channel in the main WFMD Discord server:
+
+1. Apply `migrations/0008_notice_discord_sync.sql` once to the production `wfmd-roster` D1 database.
+2. In the Cloudflare Pages project, open **Settings → Variables and Secrets** and add a Production **Text** variable named `DISCORD_ANNOUNCEMENT_CHANNEL_ID`. Set it to the channel ID copied from the target announcement channel in the WFMD Discord server.
+3. In that channel's permission settings, make sure the existing WFMD Website bot role has **View Channel**, **Send Messages** and **Embed Links**.
+4. Redeploy the Cloudflare Pages project so the new variable is available to Functions.
+
+The integration verifies that the configured channel belongs to the guild identified by `DISCORD_GUILD_ID`. It uses the existing `DISCORD_BOT_TOKEN` Secret; do not create or expose another token. A new notice is posted as a formatted WFMD embed with its title, category, author and notice text. Editing a notice edits its existing bot message rather than creating a duplicate. If delivery fails, the notice remains saved on the website and a senior editor can retry from the Noticeboard. Removing a notice also attempts to remove its bot-authored announcement.
+
+The bot does not need Administrator or Manage Messages to edit or delete its own messages. Discord's message endpoints require Send Messages to create a message; Embed Links enables embeds. See the [Discord Create Message and Edit Message documentation](https://discord.com/developers/docs/resources/message).
 
 ## Deploy the separate duty tracker Worker
 
