@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Department announcements, training arrangements and official staff notices."><title>Staff Noticeboard | Wild Frontier Medical Department</title><link rel="stylesheet" href="assets/css/styles.css"><link rel="stylesheet" href="assets/css/portal.css"></head><body data-portal-page="noticeboard">
+<header class="site-header"><div class="header-inner"><div class="masthead"><a class="brand-logo" href="index.html" aria-label="WFMD home"><img src="assets/images/wfmd-logo.webp" alt="WFMD emblem"></a><div><div class="brand-kicker">Service · Skill · Duty</div><div class="brand-name">Wild Frontier Medical Department</div><div class="brand-sub">Official Department Portal · 1907 Edition</div></div><button class="mobile-toggle" aria-expanded="false">Menu</button></div><nav class="main-nav"><a href="index.html">Home</a><a href="roster.html">Staff Roster</a><a href="handbook.html">Handbook</a><a href="academy.html">Training Academy</a><a href="library.html">Medical Library</a><a href="recruitment.html">Recruitment</a><a href="noticeboard.html">Staff Noticeboard</a><a href="leave.html">Leave Requests</a><a href="certificates.html">Certificates</a><a href="doctor-of-month.html">Doctor of the Month</a><a class="manager-only" href="management.html" hidden>Management</a><a class="admin-only" href="incidents.html" hidden>Incident Register</a></nav></div></header>
+<section class="page-hero"><div class="page-hero-inner"><div class="eyebrow">Wild Frontier · 1907</div><h1>Staff Noticeboard</h1><p>Department announcements, training arrangements and official staff notices.</p></div></section>
+<main class="container portal-container">
+<section id="portal-login" class="notice auth-panel" hidden><h2>Sign in to the Department Portal</h2><p>Use your WFMD Discord account to access departmental records and staff services.</p><a class="button" href="/api/auth/login">Sign in with Discord</a></section>
+<section id="portal-denied" class="notice warning" hidden><h2>Access restricted</h2><p id="portal-denied-message">Your Discord account does not have permission to access this page.</p><p id="portal-account-name" class="small-print"></p></section>
+
+<section id="noticeboard-content" hidden>
+<section id="notice-editor" class="portal-panel" hidden><div class="section-heading"><div><div class="eyebrow">Authorised senior staff</div><h2 id="notice-form-title">Publish a Notice</h2></div></div>
+<form id="notice-form" class="portal-form"><input id="notice-id" type="hidden"><div class="portal-form-grid">
+<label class="form-group"><span>Notice Title *</span><input id="notice-title" maxlength="120" required></label>
+<label class="form-group"><span>Category</span><select id="notice-category"><option>General</option><option>Training</option><option>Operations</option><option>Recruitment</option><option>Events</option></select></label>
+<label class="form-group full-width"><span>Notice Details *</span><textarea id="notice-body" rows="5" maxlength="5000" required></textarea></label>
+<label class="portal-check"><input id="notice-pinned" type="checkbox"><span>Pin this notice to the top of the board</span></label>
+</div><div class="portal-actions"><button class="button" type="submit" id="notice-save">Publish Notice</button><button class="button outline-button" type="button" id="notice-cancel">Clear</button></div><p id="notice-message" class="portal-message" aria-live="polite"></p></form></section>
+<div class="section-heading"><div><div class="eyebrow">Official communications</div><h2>Department Notices</h2></div><span class="pill" id="notice-count">0 notices</span></div>
+<div id="notice-list" class="portal-feed"><p class="portal-empty">Loading notices…</p></div>
+</section>
+</main>
+<footer><div class="footer-inner"><div><strong>Wild Frontier Medical Department</strong><small>Official Department Portal · 1907 Edition</small></div><div class="footer-links"><a href="index.html">Home</a><a href="roster.html">Staff Roster</a><a href="handbook.html">Handbook</a><a href="academy.html">Training Academy</a><a href="library.html">Medical Library</a></div></div></footer>
+<script src="assets/js/site.js"></script><script src="assets/js/department-portal.js"></script></body></html>
