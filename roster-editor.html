@@ -6,6 +6,7 @@
   <meta name="description" content="Authorised WFMD staff roster management.">
   <title>Roster Management | Wild Frontier Medical Department</title>
   <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/roster-details.css">
 </head>
 <body>
 <header class="site-header">
@@ -32,7 +33,7 @@
   <div class="page-hero-inner">
     <div class="eyebrow">Authorised personnel only</div>
     <h1>Roster Management</h1>
-    <p>Manage departmental appointments, activity and linked Discord accounts.</p>
+    <p>Manage departmental appointments, training sign-offs, office assignments and personnel history.</p>
   </div>
 </section>
 
@@ -103,6 +104,20 @@
               <small>Required for automatic ON DUTY role detection. Enable Developer Mode in Discord to copy a User ID.</small>
             </label>
             <label class="form-group">
+              <span>Assigned Doctor's Office</span>
+              <input id="assigned-office" maxlength="120" placeholder="e.g. Saint Denis Medical Office">
+            </label>
+            <label class="form-group">
+              <span>Date Joined Department</span>
+              <input id="joined-department-at" type="date">
+              <small>For existing staff, enter the confirmed original joining date. New entries default to today's date when saved.</small>
+            </label>
+            <label class="form-group">
+              <span>Last Promoted</span>
+              <input id="last-promoted-at" type="date">
+              <small>When a doctor's rank changes, this date is automatically updated unless you enter a different historical date.</small>
+            </label>
+            <label class="form-group">
               <span>Activity *</span>
               <select id="activity" required>
                 <option>Active</option>
@@ -119,6 +134,29 @@
               <small>Enter the final day of leave. After this date passes, the record returns to automatic activity assessment on the next roster refresh.</small>
             </label>
           </div>
+          <fieldset class="training-checklist-fieldset">
+            <legend>Medical Training Academy — completion checklist</legend>
+            <p class="small-print">Tick each subject once the doctor has completed and been signed off for that module. These are the 15 core Academy modules.</p>
+            <div class="training-progress-line"><strong id="training-progress-count">0 / 15 completed</strong></div>
+            <div class="training-checklist-grid">
+              <label><input type="checkbox" data-training-id="orientation"><span><b>01.</b> Department orientation and chain of command</span></label>
+              <label><input type="checkbox" data-training-id="roleplay"><span><b>02.</b> Roleplay foundations and communication</span></label>
+              <label><input type="checkbox" data-training-id="equipment"><span><b>03.</b> Medical equipment and supplies</span></label>
+              <label><input type="checkbox" data-training-id="duty_dispatch"><span><b>04.</b> Duty, dispatch and scene management</span></label>
+              <label><input type="checkbox" data-training-id="patient_assessment"><span><b>05.</b> Patient reception, consent and assessment</span></label>
+              <label><input type="checkbox" data-training-id="examination_grimoire"><span><b>06.</b> Murphy's Doctor examination and grimoire</span></label>
+              <label><input type="checkbox" data-training-id="treatment_prescriptions"><span><b>07.</b> Treatment form and prescriptions</span></label>
+              <label><input type="checkbox" data-training-id="injury_surgery"><span><b>08.</b> Injury treatment and surgery</span></label>
+              <label><input type="checkbox" data-training-id="burns_illness_environment"><span><b>09.</b> Burns, illness and environmental conditions</span></label>
+              <label><input type="checkbox" data-training-id="poisoning_medicine_control"><span><b>10.</b> Poisoning, overdose and medicine control</span></label>
+              <label><input type="checkbox" data-training-id="coma_revival_dispensary"><span><b>11.</b> Coma, revival and dispensary care</span></label>
+              <label><input type="checkbox" data-training-id="exceptional_procedures"><span><b>12.</b> Surgery and exceptional procedures</span></label>
+              <label><input type="checkbox" data-training-id="recovery_aftercare"><span><b>13.</b> Recovery, discharge and aftercare</span></label>
+              <label><input type="checkbox" data-training-id="records_confidentiality"><span><b>14.</b> Records, prescriptions and confidentiality</span></label>
+              <label><input type="checkbox" data-training-id="death_professional_review"><span><b>15.</b> Death handling and professional review</span></label>
+            </div>
+            <p class="small-print">Last Edited By is recorded automatically from the Discord account saving the entry. It cannot be manually overwritten.</p>
+          </fieldset>
           <div class="form-actions">
             <button id="save-record" class="button" type="submit">Save Roster Entry</button>
             <button id="cancel-edit" class="button outline-button" type="button">Clear Form</button>
@@ -134,8 +172,8 @@
         </div>
         <div class="roster-wrap">
           <table class="editor-table">
-            <thead><tr><th>Doctor / Rank</th><th>Activity</th><th>Duty</th><th>Last On Duty</th><th>Sessions (7 Days)</th><th>Actions</th></tr></thead>
-            <tbody id="editor-roster-body"><tr><td colspan="6">Loading roster…</td></tr></tbody>
+            <thead><tr><th>Doctor / Rank</th><th>Activity</th><th>Duty</th><th>Training</th><th>Assigned Office</th><th>Joined Department</th><th>Last Promoted</th><th>Last Edited By</th><th>Last On Duty</th><th>Sessions (7 Days)</th><th>Actions</th></tr></thead>
+            <tbody id="editor-roster-body"><tr><td colspan="11">Loading roster…</td></tr></tbody>
           </table>
         </div>
       </section>
