@@ -137,7 +137,8 @@ export async function publishDepartmentNotice(env, notice) {
 }
 
 export async function deleteDepartmentNoticeMessage(env, channelId, messageId) {
-  if (!channelId || !messageId || !env.DISCORD_BOT_TOKEN) return { ok: true, skipped: true };
+  if (!channelId || !messageId) return { ok: true, skipped: true };
+  if (!env.DISCORD_BOT_TOKEN) return { ok: false, error: "The existing DISCORD_BOT_TOKEN secret is not configured." };
   const result = await discordRequest(
     "/channels/" + encodeURIComponent(channelId) + "/messages/" + encodeURIComponent(messageId),
     env,
