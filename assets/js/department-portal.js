@@ -169,7 +169,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.body) + '</p>' +
           '<div class="portal-entry-meta">Posted by ' + escapeHtml(item.created_by_name) + ' · ' + escapeHtml(formatDateTime(item.created_at)) +
           (item.updated_at !== item.created_at ? ' · Updated ' + escapeHtml(formatDateTime(item.updated_at)) : '') + '</div>' +
-          (account.canEdit ? '<div class="portal-entry-actions"><button type="button" data-notice-edit="' + escapeHtml(item.id) + '">Edit notice</button>' +
+          (account.canEdit ? '<div class="portal-status-line">' + statusTag(item.discordPostStatus || "Not posted") +
+            (item.discord_posted_at ? '<span class="portal-entry-meta">Last Discord sync ' + escapeHtml(formatDateTime(item.discord_posted_at)) + '</span>' : '') +
+            '</div><div class="portal-entry-actions"><button type="button" data-notice-edit="' + escapeHtml(item.id) + '">Edit notice</button>' +
+            (item.discordPostStatus !== "Posted" ? '<button type="button" data-notice-publish="' + escapeHtml(item.id) + '">Publish / Retry Discord post</button>' : '') +
             (canDelete ? '<button type="button" class="danger-button" data-notice-delete="' + escapeHtml(item.id) + '">Remove notice</button>' : '') +
           '</div>' : '') +
         '</article>'
@@ -186,7 +189,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       event.preventDefault();
       message($("#notice-message"), "Saving notice…", false);
       try {
-        await formData("/api/portal/notices", {
+        const result = await formData("/api/portal/notices", {
           action: "save",
           id: $("#notice-id").value,
           title: $("#notice-title").value.trim(),
@@ -196,7 +199,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
         resetNoticeForm();
         await loadNotices();
-        message($("#notice-message"), "Notice saved successfully.", false);
+        if (result.discord && result.discord.ok) {
+          message($("#notice-message"), result.discord.action === "updated"
+            ? "Notice saved and the existing Discord announcement was updated."
+            : "Notice saved and an announcement was posted to the WFMD Discord channel.", false);
+        } else {
+          message($("#notice-message"), "Notice saved on the website, but Discord posting needs attention: " +
+            ((result.discord && result.discord.error) || "Unknown publishing error") +
+            " Use Publish / Retry Discord post on the notice after checking the channel settings.", true);
+        }
       } catch (error) {
         message($("#notice-message"), error.message, true);
       }
@@ -206,6 +217,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     list.addEventListener("click", async event => {
       const edit = event.target.closest("[data-notice-edit]");
       const remove = event.target.closest("[data-notice-delete]");
+      const publish = event.target.closest("[data-notice-publish]");
+      if (publish) {
+        const item = notices.find(value => value.id === publish.dataset.noticePublish);
+        if (!item) return;
+        publish.disabled = true;
+        publish.textContent = "Publishing…";
+        try {
+          const result = await formData("/api/portal/notices", { action: "publish", id: item.id });
+          await loadNotices();
+          message($("#notice-message"), result.discord && result.discord.ok
+            ? "Discord announcement successfully " + (result.discord.action === "updated" ? "updated." : "published.")
+            : "Discord announcement could not be published: " + ((result.discord && result.discord.error) || "Unknown error"), !(result.discord && result.discord.ok));
+        } catch (error) {
+          publish.disabled = false;
+          publish.textContent = "Retry Discord post";
+          message($("#notice-message"), error.message, true);
+        }
+      }
       if (edit) {
         const item = notices.find(value => value.id === edit.dataset.noticeEdit);
         if (!item) return;
@@ -222,8 +251,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const item = notices.find(value => value.id === remove.dataset.noticeDelete);
         if (!item || !window.confirm("Remove the notice '" + item.title + "'?")) return;
         try {
-          await formData("/api/portal/notices", { action: "delete", id: item.id });
+          const result = await formData("/api/portal/notices", { action: "delete", id: item.id });
           await loadNotices();
+          if (result.discordDeleted === false) {
+            message($("#notice-message"), "Website notice removed, but its Discord message could not be deleted: " + (result.discordWarning || "Check the bot's channel access."), true);
+          }
         } catch (error) {
           message($("#notice-message"), error.message, true);
         }
