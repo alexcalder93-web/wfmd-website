@@ -7,7 +7,7 @@
 .edited-by-name{display:block;font-weight:700;color:var(--forest)}
 .edited-by-date{display:block;margin-top:3px;color:var(--muted);font-size:10px}
 .training-progress-cell{min-width:150px}
-.roster-training{display:inline-block;min-width:125px;border:1px solid var(--line);background:#f4eddf;padding:0 8px}
+.roster-training{display:inline-block;width:255px;max-width:255px;min-width:125px;white-space:normal;border:1px solid var(--line);background:#f4eddf;padding:0 8px}
 .roster-training summary{display:flex;align-items:center;gap:9px;padding:7px 0;list-style:none;font:600 13px 'Libre Franklin',sans-serif;color:var(--forest);cursor:pointer}
 .roster-training summary::-webkit-details-marker{display:none}
 .roster-training summary:after{content:"＋";margin-left:auto;color:#967344;font-size:13px}
